@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Recreación | Howard Johnson Plaza Villa Carlos Paz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root {
+      --hj-blue: #004A97;
+      --hj-blue-dark: #003166;
+      --hj-orange: #F57C00;
+      --hj-orange-light: #FFF3E0;
+      --bg-app: #F3F6FA;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --success: #16A34A;
+      --danger: #DC2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      padding-bottom: 85px;
+      min-height: 100vh;
+    }
+
+    /* ================= LOGIN OVERLAY ================= */
+    #login-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(155deg, var(--hj-blue) 0%, var(--hj-blue-dark) 100%);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      border-top: 6px solid var(--hj-orange);
+      animation: popIn 0.4s ease;
+    }
+
+    .howie-avatar {
+      width: 96px;
+      height: 96px;
+      margin: -65px auto 10px auto;
+      background: #FFFFFF;
+      border-radius: 50%;
+      padding: 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatHowie 3s ease-in-out infinite;
+    }
+
+    .howie-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    @keyframes floatHowie {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .login-card h1 {
+      font-size: 21px;
+      color: var(--hj-blue);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .login-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* ================= HEADER & ALERTA ================= */
+    header {
+      background: linear-gradient(135deg, var(--hj-blue) 0%, var(--hj-blue-dark) 100%);
+      color: #FFFFFF;
+      padding: 16px 18px 18px 18px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 4px 15px rgba(0, 74, 151, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-saludo small {
+      display: block;
+      font-size: 11px;
+      opacity: 0.85;
+      letter-spacing: 0.5px;
+    }
+
+    .header-saludo h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .btn-refresh {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .banner-alerta {
+      background: #FEF2F2;
+      border-left: 5px solid var(--danger);
+      color: #991B1B;
+      margin: 12px 14px 0 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12);
+    }
+
+    /* ================= TABS DÍAS ================= */
+    .dias-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 14px 8px 14px;
+      scrollbar-width: none;
+    }
+    .dias-scroll::-webkit-scrollbar { display: none; }
+
+    .dia-pill {
+      background: #FFFFFF;
+      color: var(--text-muted);
+      border: 1.5px solid #E2E8F0;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .dia-pill.activo {
+      background: var(--hj-orange);
+      color: #FFFFFF;
+      border-color: var(--hj-orange);
+      box-shadow: 0 4px 10px rgba(245, 124, 0, 0.3);
+    }
+
+    /* ================= CONTENEDORES & TARJETAS ================= */
+    .contenedor {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 8px 14px;
+    }
+
+    .seccion { display: none; }
+    .seccion.activa { display: block; }
+
+    .act-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      border-left: 5px solid var(--hj-blue);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .act-card:active { transform: scale(0.985); }
+    .act-card.suspendida {
+      border-left-color: var(--danger);
+      opacity: 0.78;
+    }
+
+    .act-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .act-hora {
+      background: #E0F2FE;
+      color: var(--hj-blue);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 20px;
+    }
+    .badge-libre { background: #DCFCE7; color: #166534; }
+    .badge-cupo { background: var(--hj-orange-light); color: #C2410C; }
+    .badge-lleno { background: #FEE2E2; color: #991B1B; }
+    .badge-paga { background: #FEF9C3; color: #854D0E; margin-left: 4px; }
+
+    .act-titulo {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .act-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ================= FORMULARIOS & BOTONES ================= */
+    .input-group {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--hj-blue);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      outline: none;
+      background: #FFFFFF;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--hj-orange);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--hj-orange); color: #FFFFFF; box-shadow: 0 4px 12px rgba(245, 124, 0, 0.3); }
+    .btn-blue { background: var(--hj-blue); color: #FFFFFF; }
+    .btn-outline { background: transparent; border: 1.5px solid #CBD5E1; color: var(--text-main); }
+    .btn-danger { background: #FEE2E2; color: var(--danger); }
+    .btn-success { background: var(--success); color: #FFFFFF; }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; width: auto; }
+
+    /* ================= MODAL DETALLE ACTIVIDAD ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(3px);
+      z-index: 500;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-bg.abierto { display: flex; }
+
+    .modal-sheet {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 22px 20px 30px 20px;
+      animation: slideUp 0.28s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .item-stock-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F8FAFC;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      border: 1px solid #E2E8F0;
+    }
+
+    .persona-dni-box {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    /* ================= BOTTOM NAV ================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 10px 4px;
+      z-index: 200;
+      box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .nav-btn span.ico { font-size: 20px; }
+    .nav-btn.activo { color: var(--hj-blue); }
+    .nav-btn.activo span.ico { transform: scale(1.12); }
+
+    /* ================= PANEL STAFF ================= */
+    .staff-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .staff-tab {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .staff-tab.activo {
+      background: var(--hj-blue);
+      color: #fff;
+      border-color: var(--hj-blue);
+    }
+
+    .oculto { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. PANTALLA DE INGRESO HUÉSPED ================= -->
+  <div id="login-overlay">
+    <div class="login-card">
+      <div class="howie-avatar">
+        <img src="img/howie.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3069/3069172.png'" alt="Howie">
+      </div>
+      <h1>¡Hola! Soy Howie 🦉</h1>
+      <p>Ingresá tus datos una sola vez para ver el cronograma, anotarte a actividades y descargar tus fotos.</p>
+
+      <div class="input-group">
+        <label>Nombre y Apellido</label>
+        <input type="text" id="log-nombre" placeholder="Ej: Familia González / Laura">
+      </div>
+      <div class="input-group">
+        <label>N° de Habitación</label>
+        <input type="text" id="log-hab" placeholder="Ej: 204">
+      </div>
+      <div class="input-group">
+        <label>WhatsApp (para avisos y recordatorios)</label>
+        <input type="tel" id="log-wa" placeholder="Ej: 3541 123456">
+      </div>
+
+      <button class="btn btn-primary" onclick="ingresarApp()">Entrar a Recreación</button>
+    </div>
+  </div>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="header-top">
+      <div class="header-saludo">
+        <small>HOWARD JOHNSON VILLA CARLOS PAZ</small>
+        <h2 id="header-usuario">Recreación & Aventuras</h2>
+      </div>
+      <button class="btn-refresh" onclick="cargarDatos(true)">↻ Actualizar</button>
+    </div>
+  </header>
+
+  <!-- BANNER DE ALERTA URGENTE -->
+  <div id="banner-alerta" class="banner-alerta oculto">
+    <span style="font-size:20px;">⚠️</span>
+    <div id="texto-alerta"></div>
+  </div>
+
+  <!-- ================= SECCIÓN 1: CRONOGRAMA ================= -->
+  <div id="sec-cronograma" class="seccion activa">
+    <div class="dias-scroll" id="tabs-dias"></div>
+    <div class="contenedor" id="lista-actividades">
+      <p style="text-align:center; padding:30px; color:var(--text-muted);">Cargando actividades de Howie...</p>
+    </div>
+  </div>
+
+  <!-- ================= SECCIÓN 2: MIS RESERVAS ================= -->
+  <div id="sec-reservas" class="seccion">
+    <div class="contenedor">
+      <h3 style="margin: 12px 0; color: var(--hj-blue);">🎟️ Mis Inscripciones</h3>
+      <div id="lista-mis-reservas"></div>
+    </div>
+  </div>
+
+  <!-- ================= SECCIÓN 3: FOTOS DEL DÍA ================= -->
+  <div id="sec-fotos" class="seccion">
+    <div class="contenedor">
+      <h3 style="margin: 12px 0 4px 0; color: var(--hj-blue);">📸 Fotos y Videos del Día</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Entrá a la carpeta del día, buscate y descargá tus fotos en calidad original.</p>
+      <div id="lista-fotos"></div>
+    </div>
+  </div>
+
+  <!-- ================= SECCIÓN 4: PANEL STAFF ================= -->
+  <div id="sec-staff" class="seccion">
+    <div class="contenedor">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0;">
+        <h3 style="color:var(--hj-blue);">🔒 Panel Equipo Recreación</h3>
+        <button class="btn btn-outline btn-sm" onclick="cerrarStaff()">Salir Staff</button>
+      </div>
+
+      <div class="staff-tabs">
+        <button class="staff-tab activo" onclick="cambiarTabStaff('inscriptos', this)">📋 Anotados & DNI</button>
+        <button class="staff-tab" onclick="cambiarTabStaff('editar-crono', this)">📅 Actividades</button>
+        <button class="staff-tab" onclick="cambiarTabStaff('alertas-fotos', this)">⚠️ Alertas & Fotos</button>
+      </div>
+
+      <!-- SUBTAB A: INSCRIPTOS, PAGOS, DIFUSIÓN Y GRILLA DNI -->
+      <div id="staff-inscriptos">
+        <div class="input-group">
+          <label>Filtrar por Actividad:</label>
+          <select id="filtro-act-staff" onchange="renderInscriptosStaff()"></select>
+        </div>
+
+        <!-- Difusión rápida a los anotados de esta actividad -->
+        <div id="box-difusion-act" style="background:#FFF3E0; border:1px solid #FDBA74; padding:12px; border-radius:14px; margin-bottom:14px;">
+          <strong style="font-size:12px; color:#9A3412; display:block; margin-bottom:6px;">📢 Avisar cambio / recordatorio a los anotados de esta actividad:</strong>
+          <textarea id="msg-difusion-staff" rows="2" placeholder="Ej: ¡Hola! Por clima pasamos la actividad al Salón Kids en 15 min."></textarea>
+          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="abrirListaDifusion()">📲 Enviar 1 a 1 por WhatsApp</button>
+            <button class="btn btn-blue btn-sm" onclick="exportarGrillaDNI()">📄 Copiar Grilla DNI (Base)</button>
+          </div>
+          <div id="links-difusion-rapida" style="margin-top:10px;"></div>
+        </div>
+
+        <div id="lista-inscriptos-staff"></div>
+      </div>
+
+      <!-- SUBTAB B: CREAR / EDITAR CRONOGRAMA -->
+      <div id="staff-editar-crono" class="oculto">
+        <button class="btn btn-primary" style="margin-bottom:14px;" onclick="abrirFormActividad()">+ Nueva Actividad / Evento Especial</button>
+        <div id="lista-crono-staff"></div>
+      </div>
+
+      <!-- SUBTAB C: ALERTA GENERAL Y CARPETAS DE FOTOS -->
+      <div id="staff-alertas-fotos" class="oculto">
+        <div style="background:#fff; padding:16px; border-radius:16px; margin-bottom:16px; border:1px solid #E2E8F0;">
+          <h4 style="color:var(--danger); margin-bottom:8px;">⚠️ Cartel de Alerta Superior</h4>
+          <div class="input-group">
+            <label>Estado del cartel</label>
+            <select id="st-alerta-activa">
+              <option value="NO">Oculto (Todo normal)</option>
+              <option value="SI">Visible para todos los huéspedes</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Mensaje de alerta</label>
+            <input type="text" id="st-alerta-msg" placeholder="Ej: Por lluvia, Aquagym pasa al salón cerrado.">
+          </div>
+          <button class="btn btn-blue btn-sm" onclick="guardarAlertaStaff()">Guardar Alerta</button>
+        </div>
+
+        <div style="background:#fff; padding:16px; border-radius:16px; border:1px solid #E2E8F0;">
+          <h4 style="color:var(--hj-blue); margin-bottom:8px;">📸 Subir Carpeta Diaria de Fotos</h4>
+          <div class="input-group">
+            <label>Título / Fecha del día</label>
+            <input type="text" id="st-foto-titulo" placeholder="Ej: Martes 24/11 - Pileta y Búsqueda">
+          </div>
+          <div class="input-group">
+            <label>Descripción corta</label>
+            <input type="text" id="st-foto-desc" placeholder="Fotos y videos de la jornada con Howie">
+          </div>
+          <div class="input-group">
+            <label>Link de la carpeta de Google Drive</label>
+            <input type="url" id="st-foto-link" placeholder="https://drive.google.com/drive/folders/...">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="agregarFotoStaff()">Publicar Carpeta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL FICHA DE ACTIVIDAD E INSCRIPCIÓN ================= -->
+  <div id="modal-actividad" class="modal-bg" onclick="if(event.target===this) cerrarModalActividad()">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+        <div>
+          <span id="mod-dia-hora" class="act-hora">Lunes 10:30</span>
+          <h3 id="mod-titulo" style="font-size:19px; color:var(--hj-blue); margin-top:8px;">Título</h3>
+        </div>
+        <button onclick="cerrarModalActividad()" style="background:#F1F5F9; border:none; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer;">✕</button>
+      </div>
+
+      <p id="mod-meta" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;"></p>
+      <p id="mod-desc" style="font-size:14px; line-height:1.5; background:#F8FAFC; padding:12px; border-radius:12px; margin-bottom:14px;"></p>
+
+      <div id="mod-info-pago" class="oculto" style="background:#FEF9C3; border:1px solid #FDE047; padding:10px 12px; border-radius:12px; margin-bottom:14px; font-size:13px;">
+        <strong>💳 Actividad arancelada:</strong> <span id="mod-precio"></span><br>
+        <small>Al confirmar tu lugar se abrirá el link de pago para completar la reserva.</small>
+      </div>
+
+      <!-- ZONA DE FORMULARIO DINÁMICO SEGÚN TIPO DE CUPO -->
+      <div id="mod-form-inscripcion"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL EDITAR/CREAR ACTIVIDAD (STAFF) ================= -->
+  <div id="modal-form-act" class="modal-bg" onclick="if(event.target===this) cerrarFormActividad()">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="form-act-titulo-modal" style="color:var(--hj-blue);">Editar Actividad</h3>
+        <button onclick="cerrarFormActividad()" style="background:#F1F5F9; border:none; width:34px; height:34px; border-radius:50%; font-size:18px;">✕</button>
+      </div>
+      <input type="hidden" id="edit-id">
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="input-group">
+          <label>Día</label>
+          <select id="edit-dia">
+            <option>Lunes</option><option>Martes</option><option>Miércoles</option>
+            <option>Jueves</option><option>Viernes</option><option>Sábado</option>
+            <option>Domingo</option><option>Especial</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Horario</label>
+          <input type="time" id="edit-hora">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Nombre de la Actividad</label>
+        <input type="text" id="edit-titulo" placeholder="Ej: Caminata Cerro de la Cruz">
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="input-group">
+          <label>Punto de encuentro / Lugar</label>
+          <input type="text" id="edit-lugar" placeholder="Ej: Lobby">
+        </div>
+        <div class="input-group">
+          <label>Edad sugerida</label>
+          <input type="text" id="edit-edad" placeholder="Ej: Familiar / +6 años">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Descripción e info para el huésped</label>
+        <textarea id="edit-desc" rows="2"></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>Modalidad de Inscripción</label>
+        <select id="edit-tipo" onchange="toggleCamposTipoAct()">
+          <option value="libre">Libre (Sin inscripción)</option>
+          <option value="simple">Por cupo simple (Cantidad de personas)</option>
+          <option value="inventario">Por inventario / ítems (Ej: Tipos de Bicis)</option>
+          <option value="nomina">Con Nómina y DNI (Ej: Cerro de la Cruz)</option>
+        </select>
+      </div>
+
+      <div id="box-edit-cupo" class="input-group oculto">
+        <label>Cupo total disponible</label>
+        <input type="number" id="edit-cupo" value="15">
+      </div>
+
+      <div id="box-edit-items" class="input-group oculto">
+        <label>Ítems y stock (Formato: Nombre:Cantidad, separados por coma)</label>
+        <input type="text" id="edit-items-texto" placeholder="Adulto común:6, Con sillita bebé:2, Rodado 20:3">
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="input-group">
+          <label>¿Es arancelada (paga)?</label>
+          <select id="edit-paga" onchange="toggleCamposPagoAct()">
+            <option value="NO">No (Gratuita)</option>
+            <option value="SI">Sí (Con link de pago)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Estado</label>
+          <select id="edit-estado">
+            <option value="Activa">Activa</option>
+            <option value="Reprogramada">Reprogramada</option>
+            <option value="Suspendida">Suspendida</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="box-edit-pago" class="oculto">
+        <div class="input-group">
+          <label>Valor / Precio</label>
+          <input type="text" id="edit-precio" placeholder="Ej: $8.500 por persona">
+        </div>
+        <div class="input-group">
+          <label>Link de Pago (Mercado Pago / Mobbex)</label>
+          <input type="url" id="edit-link-pago" placeholder="https://mpago.la/...">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="guardarActividadStaff()">Guardar Actividad</button>
+    </div>
+  </div>
+
+  <!-- ================= BARRA NAVEGACIÓN INFERIOR ================= -->
+  <nav class="bottom-nav">
+    <button class="nav-btn activo" onclick="navegar('cronograma', this)">
+      <span class="ico">📅</span>Cronograma
+    </button>
+    <button class="nav-btn" onclick="navegar('reservas', this)">
+      <span class="ico">🎟️</span>Mis Reservas
+    </button>
+    <button class="nav-btn" onclick="navegar('fotos', this)">
+      <span class="ico">📸</span>Fotos
+    </button>
+    <button class="nav-btn" onclick="abrirAccesoStaff(this)">
+      <span class="ico">🔒</span>Staff
+    </button>
+  </nav>
+
+  <script>
+    /* =========================================================================
+       CONFIGURACIÓN: PEGÁ ACÁ TU URL DEL GOOGLE APPS SCRIPT
+       ========================================================================= */
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMMLe9-BHUDXhSxKwjKnvRONX778UuJjh6tq5Qpv70Yiggay-tgiIBfW_AJ61XOxoB/exec";
+
+    const DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Especial"];
+    let diaSeleccionado = "Lunes";
+    let huesped = null;
+    let staffPinActivo = null;
+
+    let appData = {
+      cronograma: [],
+      reservas: [],
+      fotos: [],
+      alerta: { Activa: "NO", Mensaje: "" }
+    };
+
+    let actividadActualModal = null;
+
+    /* =========================================================================
+       INICIO Y SESIÓN DEL HUÉSPED
+       ========================================================================= */
+    window.onload = () => {
+      // Seleccionar día actual de la semana automáticamente
+      const hoyIdx = new Date().getDay(); // 0 Dom, 1 Lun...
+      const mapaDias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+      diaSeleccionado = mapaDias[hoyIdx] || "Lunes";
+
+      const guardado = localStorage.getItem("hj_recreacion_huesped");
+      if (guardado) {
+        huesped = JSON.parse(guardado);
+        document.getElementById("login-overlay").style.display = "none";
+        document.getElementById("header-usuario").innerText = `¡Hola, ${huesped.nombre}! (Hab. ${huesped.habitacion})`;
+      }
+
+      renderTabsDias();
+      cargarDatos(false);
+    };
+
+    function ingresarApp() {
+      const nombre = document.getElementById("log-nombre").value.trim();
+      const habitacion = document.getElementById("log-hab").value.trim();
+      const whatsapp = document.getElementById("log-wa").value.trim();
+
+      if (!nombre || !habitacion || !whatsapp) {
+        Swal.fire("¡Un segundito!", "Completá tu nombre, habitación y WhatsApp para continuar.", "warning");
+        return;
+      }
+
+      huesped = { nombre, habitacion, whatsapp };
+      localStorage.setItem("hj_recreacion_huesped", JSON.stringify(huesped));
+
+      document.getElementById("login-overlay").style.display = "none";
+      document.getElementById("header-usuario").innerText = `¡Hola, ${huesped.nombre}! (Hab. ${huesped.habitacion})`;
+
+      // Registrar en la pestaña Huespedes para futuras invitaciones
+      enviarPost({ action: "login_huesped", ...huesped });
+    }
+
+    /* =========================================================================
+       SINCRONIZACIÓN CON GOOGLE SHEETS
+       ========================================================================= */
+    async function cargarDatos(mostrarToast) {
+      if (SCRIPT_URL.includes("PEGAR_AQUI")) {
+        cargarDatosDemoLocal();
+        return;
+      }
+
+      try {
+        const resp = await fetch(SCRIPT_URL);
+        const json = await resp.json();
+        if (json.status === "ok") {
+          appData = json;
+          renderTodo();
+          if (mostrarToast) {
+            Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Actualizado", showConfirmButton: false, timer: 1400 });
+          }
+        }
+      } catch (err) {
+        console.error("Error cargando datos:", err);
+      }
+    }
+
+    async function enviarPost(payload) {
+      if (SCRIPT_URL.includes("PEGAR_AQUI")) {
+        Swal.fire("Modo Vista Previa", "Pegá tu URL de Google Apps Script en el código para guardar cambios reales en la nube.", "info");
+        return { status: "ok" };
+      }
+      const resp = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      return await resp.json();
+    }
+
+    function cargarDatosDemoLocal() {
+      appData = {
+        alerta: { Activa: "NO", Mensaje: "" },
+        cronograma: [
+          {
+            ID: "ACT-1", Dia: diaSeleccionado, Hora: "10:30", Titulo: "Salida en Bici por la Costa",
+            Lugar: "Estación de Bicis", Edad: "Todas las edades",
+            Descripcion: "Recorrido guiado bordeando el lago. Incluye casco. Seleccioná qué tipo de bicicleta necesitás.",
+            TipoCupo: "inventario", CupoTotal: 11, Disponibles: 11,
+            ItemsEstado: [
+              { nombre: "Adulto común", total: 6, disponibles: 6 },
+              { nombre: "Con sillita bebé", total: 2, disponibles: 2 },
+              { nombre: "Rodado 20 (Niños)", total: 3, disponibles: 3 }
+            ],
+            Paga: "NO", Precio: "", LinkPago: "", Estado: "Activa"
+          },
+          {
+            ID: "ACT-2", Dia: diaSeleccionado, Hora: "15:00", Titulo: "Caminata Cerro de la Cruz",
+            Lugar: "Lobby Principal", Edad: "+8 años",
+            Descripcion: "Ascenso panorámico guiado. Completá Nombre, Apellido y DNI de cada integrante.",
+            TipoCupo: "nomina", CupoTotal: 15, Disponibles: 15, ItemsEstado: [],
+            Paga: "NO", Precio: "", LinkPago: "", Estado: "Activa"
+          },
+          {
+            ID: "ACT-3", Dia: diaSeleccionado, Hora: "17:30", Titulo: "Aquagym & Juegos en Pileta",
+            Lugar: "Piscina Climatizada", Edad: "Familiar",
+            Descripcion: "Actividad libre sin inscripción previa.",
+            TipoCupo: "libre", CupoTotal: 0, Disponibles: 0, ItemsEstado: [],
+            Paga: "NO", Precio: "", LinkPago: "", Estado: "Activa"
+          }
+        ],
+        reservas: [],
+        fotos: [
+          { ID_Foto: "FOT-1", FechaTitulo: "Jornada de Hoy - Álbum Google Drive", Descripcion: "Buscate en las fotos y videos del día y descargá los que quieras.", LinkDrive: "https://drive.google.com/" }
+        ]
+      };
+      renderTodo();
+    }
+
+    function renderTodo() {
+      // Banner de Alerta
+      const banner = document.getElementById("banner-alerta");
+      if (appData.alerta && appData.alerta.Activa === "SI" && appData.alerta.Mensaje) {
+        document.getElementById("texto-alerta").innerText = appData.alerta.Mensaje;
+        banner.classList.remove("oculto");
+      } else {
+        banner.classList.add("oculto");
+      }
+
+      renderCronograma();
+      renderMisReservas();
+      renderFotos();
+      if (staffPinActivo) renderStaffPanel();
+    }
+
+    /* =========================================================================
+       NAVEGACIÓN Y CRONOGRAMA HUÉSPED
+       ========================================================================= */
+    function navegar(secId, btn) {
+      document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
+      document.getElementById("sec-" + secId).classList.add("activa");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("activo"));
+      if (btn) btn.classList.add("activo");
+      window.scrollTo(0, 0);
+    }
+
+    function renderTabsDias() {
+      const cont = document.getElementById("tabs-dias");
+      cont.innerHTML = DIAS_SEMANA.map(d => `
+        <button class="dia-pill ${d === diaSeleccionado ? 'activo' : ''}" onclick="seleccionarDia('${d}')">${d}</button>
+      `).join("");
+    }
+
+    function seleccionarDia(dia) {
+      diaSeleccionado = dia;
+      renderTabsDias();
+      renderCronograma();
+    }
+
+    function renderCronograma() {
+      const cont = document.getElementById("lista-actividades");
+      const lista = appData.cronograma
+        .filter(a => a.Dia === diaSeleccionado)
+        .sort((a, b) => String(a.Hora).localeCompare(String(b.Hora)));
+
+      if (lista.length === 0) {
+        cont.innerHTML = `<div style="text-align:center; padding:40px 20px; color:var(--text-muted);">
+          <p style="font-size:32px; margin-bottom:8px;">🦉</p>
+          <strong>No hay actividades cargadas para ${diaSeleccionado}</strong>
+          <p style="font-size:12px; margin-top:4px;">Revisá otro día de la semana o la pestaña "Especial".</p>
+        </div>`;
+        return;
+      }
+
+      cont.innerHTML = lista.map(act => {
+        let badgeCupo = "";
+        if (act.Estado === "Suspendida") {
+          badgeCupo = `<span class="badge badge-lleno">Suspendida</span>`;
+        } else if (act.TipoCupo === "libre") {
+          badgeCupo = `<span class="badge badge-libre">Acceso libre</span>`;
+        } else if (act.Disponibles > 0) {
+          badgeCupo = `<span class="badge badge-cupo">Quedan ${act.Disponibles} lugares</span>`;
+        } else {
+          badgeCupo = `<span class="badge badge-lleno">Cupo completo</span>`;
+        }
+
+        const badgePaga = act.Paga === "SI" ? `<span class="badge badge-paga">💳 ${act.Precio || 'Arancelada'}</span>` : "";
+        const badgeReprog = act.Estado === "Reprogramada" ? `<span class="badge badge-lleno">⚠️ Reprogramada</span>` : "";
+
+        return `
+          <div class="act-card ${act.Estado === 'Suspendida' ? 'suspendida' : ''}" onclick="abrirDetalleActividad('${act.ID}')">
+            <div class="act-top">
+              <span class="act-hora">🕒 ${act.Hora} hs</span>
+              <div>${badgeReprog} ${badgeCupo} ${badgePaga}</div>
+            </div>
+            <div class="act-titulo">${act.Titulo}</div>
+            <div class="act-meta">
+              <span>📍 ${act.Lugar}</span>
+              <span>👥 ${act.Edad}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================================
+       MODAL DETALLE E INSCRIPCIÓN DINÁMICA
+       ========================================================================= */
+    function abrirDetalleActividad(idAct) {
+      const act = appData.cronograma.find(a => a.ID === idAct);
+      if (!act) return;
+      actividadActualModal = act;
+
+      document.getElementById("mod-dia-hora").innerText = `${act.Dia} • ${act.Hora} hs`;
+      document.getElementById("mod-titulo").innerText = act.Titulo;
+      document.getElementById("mod-meta").innerText = `📍 Lugar: ${act.Lugar}   |   👥 Edad: ${act.Edad}`;
+      document.getElementById("mod-desc").innerText = act.Descripcion;
+
+      const boxPago = document.getElementById("mod-info-pago");
+      if (act.Paga === "SI") {
+        document.getElementById("mod-precio").innerText = act.Precio || "Consultar valor";
+        boxPago.classList.remove("oculto");
+      } else {
+        boxPago.classList.add("oculto");
+      }
+
+      const formCont = document.getElementById("mod-form-inscripcion");
+
+      if (act.Estado === "Suspendida") {
+        formCont.innerHTML = `<p style="color:var(--danger); font-weight:700; text-align:center;">Esta actividad se encuentra suspendida.</p>`;
+      } else if (act.TipoCupo === "libre") {
+        formCont.innerHTML = `<div style="background:#DCFCE7; color:#166534; padding:12px; border-radius:12px; text-align:center; font-size:13px; font-weight:600;">
+          ✅ No requiere inscripción previa. ¡Te esperamos directamente en ${act.Lugar}!
+        </div>`;
+      } else if (act.Disponibles <= 0) {
+        formCont.innerHTML = `<div style="background:#FEE2E2; color:#991B1B; padding:12px; border-radius:12px; text-align:center; font-size:13px; font-weight:600;">
+          ⚠️ Todos los cupos están completos por el momento.
+        </div>`;
+      } else if (act.TipoCupo === "simple") {
+        formCont.innerHTML = `
+          <div class="input-group">
+            <label>¿Cuántas personas participan? (Disponibles: ${act.Disponibles})</label>
+            <input type="number" id="res-cant-simple" min="1" max="${act.Disponibles}" value="1">
+          </div>
+          <button class="btn btn-primary" onclick="confirmarInscripcion()">Confirmar Reserva</button>
+        `;
+      } else if (act.TipoCupo === "inventario") {
+        const itemsHtml = act.ItemsEstado.map((it, idx) => `
+          <div class="item-stock-row">
+            <div>
+              <strong style="font-size:14px;">${it.nombre}</strong>
+              <small style="display:block; color:var(--text-muted);">Disponibles: ${it.disponibles}</small>
+            </div>
+            <input type="number" class="inp-item-stock" data-nombre="${it.nombre}" min="0" max="${it.disponibles}" value="0" style="width:72px; text-align:center;">
+          </div>
+        `).join("");
+        formCont.innerHTML = `
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--hj-blue); margin-bottom:8px;">Seleccioná cantidades por tipo:</label>
+          ${itemsHtml}
+          <button class="btn btn-primary" style="margin-top:8px;" onclick="confirmarInscripcion()">Reservar Unidades</button>
+        `;
+      } else if (act.TipoCupo === "nomina") {
+        formCont.innerHTML = `
+          <div class="input-group">
+            <label>Cantidad de integrantes de la familia (Disponibles: ${act.Disponibles})</label>
+            <input type="number" id="res-cant-nomina" min="1" max="${act.Disponibles}" value="1" onchange="generarCamposDNI()">
+          </div>
+          <div id="contenedor-campos-dni"></div>
+          <button class="btn btn-primary" style="margin-top:8px;" onclick="confirmarInscripcion()">Confirmar Nómina e Inscribir</button>
+        `;
+        generarCamposDNI();
+      }
+
+      document.getElementById("modal-actividad").classList.add("abierto");
+    }
+
+    function generarCamposDNI() {
+      const cant = Math.min(Number(document.getElementById("res-cant-nomina").value) || 1, actividadActualModal.Disponibles);
+      const cont = document.getElementById("contenedor-campos-dni");
+      let html = "";
+      for (let i = 1; i <= cant; i++) {
+        html += `
+          <div class="persona-dni-box">
+            <strong style="font-size:12px; color:var(--hj-blue);">Integrante #${i}</strong>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
+              <input type="text" class="dni-nombre" placeholder="Nombre" value="${i === 1 ? huesped.nombre : ''}">
+              <input type="text" class="dni-apellido" placeholder="Apellido">
+            </div>
+            <input type="text" class="dni-doc" placeholder="N° de DNI" style="margin-top:6px;">
+          </div>
+        `;
+      }
+      cont.innerHTML = html;
+    }
+
+    async function confirmarInscripcion() {
+      const act = actividadActualModal;
+      let cantidadTotal = 0;
+      let detalleItems = {};
+      let nominaDNI = [];
+
+      if (act.TipoCupo === "simple") {
+        cantidadTotal = Number(document.getElementById("res-cant-simple").value);
+        if (cantidadTotal < 1 || cantidadTotal > act.Disponibles) {
+          return Swal.fire("Cantidad inválida", `Elegí entre 1 y ${act.Disponibles} lugares.`, "warning");
+        }
+      } else if (act.TipoCupo === "inventario") {
+        document.querySelectorAll(".inp-item-stock").forEach(inp => {
+          const val = Number(inp.value) || 0;
+          const max = Number(inp.max) || 0;
+          if (val > 0) {
+            if (val > max) cantidadTotal = -999;
+            detalleItems[inp.dataset.nombre] = val;
+            cantidadTotal += val;
+          }
+        });
+        if (cantidadTotal < 0) return Swal.fire("Stock excedido", "Superaste la cantidad disponible de un ítem.", "warning");
+        if (cantidadTotal === 0) return Swal.fire("Seleccioná al menos 1", "Indicá qué unidad querés reservar.", "warning");
+      } else if (act.TipoCupo === "nomina") {
+        const nombres = document.querySelectorAll(".dni-nombre");
+        const apellidos = document.querySelectorAll(".dni-apellido");
+        const docs = document.querySelectorAll(".dni-doc");
+        for (let i = 0; i < nombres.length; i++) {
+          const n = nombres[i].value.trim();
+          const a = apellidos[i].value.trim();
+          const d = docs[i].value.trim();
+          if (!n || !a || !d) {
+            return Swal.fire("Faltan datos", `Completá Nombre, Apellido y DNI del integrante #${i + 1}.`, "warning");
+          }
+          nominaDNI.push({ nombre: n, apellido: a, dni: d });
+        }
+        cantidadTotal = nominaDNI.length;
+      }
+
+      Swal.fire({ title: "Registrando reserva...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      const res = await enviarPost({
+        action: "crear_reserva",
+        idActividad: act.ID,
+        actividad: act.Titulo,
+        dia: act.Dia,
+        hora: act.Hora,
+        nombreTitular: huesped.nombre,
+        habitacion: huesped.habitacion,
+        whatsapp: huesped.whatsapp,
+        cantidadTotal,
+        detalleItems,
+        nominaDNI,
+        paga: act.Paga
+      });
+
+      cerrarModalActividad();
+      await cargarDatos(false);
+
+      if (act.Paga === "SI" && act.LinkPago) {
+        Swal.fire({
+          icon: "success",
+          title: "¡Cupo reservado!",
+          text: "Tu lugar ya está bloqueado. Tocá el botón para abonar ahora y confirmar tu pago.",
+          confirmButtonText: "💳 Ir a Pagar Ahora",
+          confirmButtonColor: "#F57C00"
+        }).then(() => {
+          window.open(act.LinkPago, "_blank");
+        });
+      } else {
+        Swal.fire("¡Listo!", `Ya estás anotado en ${act.Titulo}. Podés ver o cancelar tu reserva en "Mis Reservas".`, "success");
+      }
+    }
+
+    function cerrarModalActividad() {
+      document.getElementById("modal-actividad").classList.remove("abierto");
+    }
+
+    /* =========================================================================
+       MIS RESERVAS (CON CANCELACIÓN DEL HUÉSPED)
+       ========================================================================= */
+    function renderMisReservas() {
+      const cont = document.getElementById("lista-mis-reservas");
+      if (!huesped) return;
+      const telLimpio = String(huesped.whatsapp).replace(/\D/g, "");
+
+      const mias = appData.reservas.filter(r =>
+        r.EstadoReserva === "Confirmada" &&
+        String(r.WhatsApp).replace(/\D/g, "") === telLimpio
+      );
+
+      if (mias.length === 0) {
+        cont.innerHTML = `<p style="text-align:center; padding:30px; color:var(--text-muted);">Aún no tenés inscripciones activas.</p>`;
+        return;
+      }
+
+      cont.innerHTML = mias.map(r => {
+        const actObj = appData.cronograma.find(a => a.ID === r.ID_Actividad);
+        let detalleTexto = `${r.CantidadTotal} lugar(es)`;
+        try {
+          const det = JSON.parse(r.DetalleItems || "{}");
+          const keys = Object.keys(det);
+          if (keys.length > 0) detalleTexto = keys.map(k => `${det[k]}x ${k}`).join(", ");
+        } catch (e) {}
+
+        const btnPago = (r.EstadoPago === "Pendiente de pago" && actObj && actObj.LinkPago)
+          ? `<a href="${actObj.LinkPago}" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none;">💳 Completar Pago</a>`
+          : "";
+
+        return `
+          <div class="act-card" style="cursor:default;">
+            <div class="act-top">
+              <span class="act-hora">${r.Dia} • ${r.Hora} hs</span>
+              <span class="badge ${r.EstadoPago === 'Pagado' ? 'badge-libre' : 'badge-cupo'}">${r.EstadoPago}</span>
+            </div>
+            <div class="act-titulo">${r.Actividad}</div>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Detalle: <strong>${detalleTexto}</strong></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${btnPago}
+              <button class="btn btn-danger btn-sm" onclick="cancelarReserva('${r.ID_Reserva}', false)">Cancelar reserva</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function cancelarReserva(idReserva, esStaff) {
+      const ok = await Swal.fire({
+        title: "¿Cancelar esta reserva?",
+        text: "Los cupos o bicicletas volverán a quedar disponibles para otros huéspedes.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Sí, liberar cupo",
+        cancelButtonText: "No"
+      });
+      if (!ok.isConfirmed) return;
+
+      await enviarPost({ action: "cancelar_reserva", idReserva });
+      await cargarDatos(false);
+      Swal.fire("Cupo liberado", "La reserva fue cancelada correctamente.", "success");
+    }
+
+    /* =========================================================================
+       FOTOS DEL DÍA (CARPETAS DIARIAS GOOGLE DRIVE)
+       ========================================================================= */
+    function renderFotos() {
+      const cont = document.getElementById("lista-fotos");
+      if (!appData.fotos || appData.fotos.length === 0) {
+        cont.innerHTML = `<p style="text-align:center; padding:30px; color:var(--text-muted);">Pronto subiremos las fotos del día.</p>`;
+        return;
+      }
+
+      cont.innerHTML = [...appData.fotos].reverse().map(f => `
+        <div class="act-card" style="border-left-color: var(--hj-orange); cursor:default;">
+          <div class="act-titulo">📁 ${f.FechaTitulo}</div>
+          <p style="font-size:13px; color:var(--text-muted); margin:6px 0 12px 0;">${f.Descripcion}</p>
+          <a href="${f.LinkDrive}" target="_blank" class="btn btn-blue btn-sm" style="text-decoration:none;">Abrir Carpeta y Descargar ↗</a>
+        </div>
+      `).join("");
+    }
+
+    /* =========================================================================
+       PANEL STAFF (PIN, GESTIÓN DE CUPOS, DIFUSIÓN, GRILLA DNI Y EDICIÓN)
+       ========================================================================= */
+    async function abrirAccesoStaff(btn) {
+      if (staffPinActivo) {
+        navegar("staff", btn);
+        renderStaffPanel();
+        return;
+      }
+
+      const { value: pin } = await Swal.fire({
+        title: "Acceso Equipo Recreación",
+        input: "password",
+        inputPlaceholder: "Ingresá el PIN de Staff",
+        showCancelButton: true,
+        confirmButtonText: "Ingresar"
+      });
+
+      if (!pin) return;
+
+      if (SCRIPT_URL.includes("PEGAR_AQUI")) {
+        staffPinActivo = pin;
+        navegar("staff", btn);
+        renderStaffPanel();
+        return;
+      }
+
+      const res = await enviarPost({ action: "validar_pin", pin });
+      if (res.status === "ok") {
+        staffPinActivo = pin;
+        navegar("staff", btn);
+        renderStaffPanel();
+      } else {
+        Swal.fire("PIN incorrecto", "No tenés permisos de Staff.", "error");
+      }
+    }
+
+    function cerrarStaff() {
+      staffPinActivo = null;
+      navegar("cronograma", document.querySelector(".nav-btn"));
+    }
+
+    function cambiarTabStaff(tab, btn) {
+      document.querySelectorAll(".staff-tab").forEach(b => b.classList.remove("activo"));
+      btn.classList.add("activo");
+      document.getElementById("staff-inscriptos").classList.add("oculto");
+      document.getElementById("staff-editar-crono").classList.add("oculto");
+      document.getElementById("staff-alertas-fotos").classList.add("oculto");
+      document.getElementById("staff-" + tab).classList.remove("oculto");
+    }
+
+    function renderStaffPanel() {
+      // Llenar selector de actividades
+      const sel = document.getElementById("filtro-act-staff");
+      const valPrevio = sel.value;
+      sel.innerHTML = appData.cronograma.map(a =>
+        `<option value="${a.ID}">${a.Dia} ${a.Hora} - ${a.Titulo}</option>`
+      ).join("");
+      if (valPrevio) sel.value = valPrevio;
+
+      renderInscriptosStaff();
+      renderCronoStaff();
+
+      document.getElementById("st-alerta-activa").value = appData.alerta.Activa || "NO";
+      document.getElementById("st-alerta-msg").value = appData.alerta.Mensaje || "";
+    }
+
+    function renderInscriptosStaff() {
+      const idAct = document.getElementById("filtro-act-staff").value;
+      const cont = document.getElementById("lista-inscriptos-staff");
+      const lista = appData.reservas.filter(r => r.ID_Actividad === idAct && r.EstadoReserva === "Confirmada");
+
+      if (lista.length === 0) {
+        cont.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-muted);">No hay anotados en esta actividad todavía.</p>`;
+        return;
+      }
+
+      cont.innerHTML = lista.map(r => {
+        let infoExtra = `Cantidad: <strong>${r.CantidadTotal}</strong>`;
+        try {
+          const det = JSON.parse(r.DetalleItems || "{}");
+          if (Object.keys(det).length > 0) {
+            infoExtra = Object.keys(det).map(k => `${det[k]}x ${k}`).join(" | ");
+          }
+          const nom = JSON.parse(r.NominaDNI || "[]");
+          if (nom.length > 0) {
+            infoExtra += "<br>" + nom.map(p => `• ${p.nombre} ${p.apellido} (DNI: ${p.dni})`).join("<br>");
+          }
+        } catch (e) {}
+
+        const telWA = String(r.WhatsApp).replace(/\D/g, "");
+        const msjRecordatorio = encodeURIComponent(`¡Hola ${r.NombreTitular}! Te recordamos desde Recreación Howard Johnson tu reserva para "${r.Actividad}" (${r.Dia} a las ${r.Hora} hs).`);
+
+        return `
+          <div class="act-card" style="cursor:default;">
+            <div class="act-top">
+              <strong>${r.NombreTitular} (Hab. ${r.Habitacion})</strong>
+              <span class="badge ${r.EstadoPago === 'Pagado' ? 'badge-libre' : 'badge-cupo'}">${r.EstadoPago}</span>
+            </div>
+            <p style="font-size:12px; color:var(--text-muted); margin:6px 0 10px 0;">${infoExtra}</p>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="https://wa.me/549${telWA}?text=${msjRecordatorio}" target="_blank" class="btn btn-success btn-sm" style="text-decoration:none;">💬 WhatsApp</a>
+              ${r.EstadoPago === "Pendiente de pago" ? `<button class="btn btn-blue btn-sm" onclick="confirmarPagoStaff('${r.ID_Reserva}')">✔ Confirmar Pago</button>` : ""}
+              <button class="btn btn-danger btn-sm" onclick="cancelarReserva('${r.ID_Reserva}', true)">Liberar cupo</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Difusión rápida en 1 clic por cada anotado de la actividad seleccionada
+    function abrirListaDifusion() {
+      const idAct = document.getElementById("filtro-act-staff").value;
+      const texto = document.getElementById("msg-difusion-staff").value.trim();
+      if (!texto) return Swal.fire("Escribí un mensaje", "Redactá primero el aviso que querés enviar.", "warning");
+
+      const lista = appData.reservas.filter(r => r.ID_Actividad === idAct && r.EstadoReserva === "Confirmada");
+      const cont = document.getElementById("links-difusion-rapida");
+
+      if (lista.length === 0) {
+        cont.innerHTML = `<small>No hay anotados en esta actividad.</small>`;
+        return;
+      }
+
+      cont.innerHTML = `<p style="font-size:11px; margin-bottom:6px;">Tocá cada huésped para abrir su chat con el mensaje ya escrito:</p>` +
+        lista.map(r => {
+          const telWA = String(r.WhatsApp).replace(/\D/g, "");
+          const url = `https://wa.me/549${telWA}?text=${encodeURIComponent(`Hola ${r.NombreTitular}, ${texto}`)}`;
+          return `<a href="${url}" target="_blank" class="btn btn-success btn-sm" style="text-decoration:none; margin:3px;">📲 ${r.NombreTitular} (Hab ${r.Habitacion})</a>`;
+        }).join("");
+    }
+
+    // Exportar / Copiar grilla DNI para entregar en la base (Cerro de la Cruz)
+    function exportarGrillaDNI() {
+      const idAct = document.getElementById("filtro-act-staff").value;
+      const act = appData.cronograma.find(a => a.ID === idAct);
+      const lista = appData.reservas.filter(r => r.ID_Actividad === idAct && r.EstadoReserva === "Confirmada");
+
+      let lineas = [`NÓMINA PARTICIPANTES - ${act ? act.Titulo : ''} (${act ? act.Dia + ' ' + act.Hora : ''})`, "-----------------------------------"];
+      lista.forEach(r => {
+        try {
+          const nom = JSON.parse(r.NominaDNI || "[]");
+          if (nom.length > 0) {
+            nom.forEach(p => lineas.push(`Hab ${r.Habitacion} | ${p.apellido.toUpperCase()}, ${p.nombre} | DNI: ${p.dni}`));
+          } else {
+            lineas.push(`Hab ${r.Habitacion} | ${r.NombreTitular} | Cant: ${r.CantidadTotal}`);
+          }
+        } catch (e) {}
+      });
+
+      const textoFinal = lineas.join("\n");
+      navigator.clipboard.writeText(textoFinal);
+      Swal.fire({
+        title: "Grilla copiada al portapapeles",
+        html: `<pre style="text-align:left; font-size:11px; background:#F8FAFC; padding:10px; border-radius:8px; max-height:220px; overflow:auto;">${textoFinal}</pre>`,
+        icon: "success"
+      });
+    }
+
+    async function confirmarPagoStaff(idReserva) {
+      await enviarPost({ action: "confirmar_pago", pin: staffPinActivo, idReserva });
+      await cargarDatos(false);
+      Swal.fire("Pago confirmado", "", "success");
+    }
+
+    /* =========================================================================
+       EDICIÓN DE CRONOGRAMA, ALERTAS Y FOTOS (STAFF)
+       ========================================================================= */
+    function renderCronoStaff() {
+      const cont = document.getElementById("lista-crono-staff");
+      cont.innerHTML = appData.cronograma.map(a => `
+        <div class="act-card" style="cursor:default;">
+          <div class="act-top">
+            <span class="act-hora">${a.Dia} • ${a.Hora}</span>
+            <span class="badge ${a.Estado === 'Activa' ? 'badge-libre' : 'badge-lleno'}">${a.Estado}</span>
+          </div>
+          <div class="act-titulo">${a.Titulo}</div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn btn-blue btn-sm" onclick="abrirFormActividad('${a.ID}')">✏️ Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="eliminarActividadStaff('${a.ID}')">🗑️ Borrar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleCamposTipoAct() {
+      const tipo = document.getElementById("edit-tipo").value;
+      document.getElementById("box-edit-cupo").classList.toggle("oculto", tipo !== "simple" && tipo !== "nomina");
+      document.getElementById("box-edit-items").classList.toggle("oculto", tipo !== "inventario");
+    }
+
+    function toggleCamposPagoAct() {
+      const paga = document.getElementById("edit-paga").value;
+      document.getElementById("box-edit-pago").classList.toggle("oculto", paga !== "SI");
+    }
+
+    function abrirFormActividad(idAct) {
+      const act = idAct ? appData.cronograma.find(a => a.ID === idAct) : null;
+      document.getElementById("form-act-titulo-modal").innerText = act ? "Editar Actividad" : "Nueva Actividad";
+      document.getElementById("edit-id").value = act ? act.ID : "";
+      document.getElementById("edit-dia").value = act ? act.Dia : "Lunes";
+      document.getElementById("edit-hora").value = act ? act.Hora : "10:00";
+      document.getElementById("edit-titulo").value = act ? act.Titulo : "";
+      document.getElementById("edit-lugar").value = act ? act.Lugar : "";
+      document.getElementById("edit-edad").value = act ? act.Edad : "Familiar";
+      document.getElementById("edit-desc").value = act ? act.Descripcion : "";
+      document.getElementById("edit-tipo").value = act ? act.TipoCupo : "libre";
+      document.getElementById("edit-cupo").value = act ? act.CupoTotal : 15;
+      document.getElementById("edit-paga").value = act ? act.Paga : "NO";
+      document.getElementById("edit-estado").value = act ? act.Estado : "Activa";
+      document.getElementById("edit-precio").value = act ? act.Precio : "";
+      document.getElementById("edit-link-pago").value = act ? act.LinkPago : "";
+
+      if (act && act.TipoCupo === "inventario") {
+        try {
+          const arr = JSON.parse(act.ItemsJSON || "[]");
+          document.getElementById("edit-items-texto").value = arr.map(i => `${i.nombre}:${i.total}`).join(", ");
+        } catch (e) {}
+      } else {
+        document.getElementById("edit-items-texto").value = "";
+      }
+
+      toggleCamposTipoAct();
+      toggleCamposPagoAct();
+      document.getElementById("modal-form-act").classList.add("abierto");
+    }
+
+    function cerrarFormActividad() {
+      document.getElementById("modal-form-act").classList.remove("abierto");
+    }
+
+    async function guardarActividadStaff() {
+      const tipo = document.getElementById("edit-tipo").value;
+      let itemsJSON = "[]";
+      let cupoTotal = Number(document.getElementById("edit-cupo").value) || 0;
+
+      if (tipo === "inventario") {
+        const raw = document.getElementById("edit-items-texto").value;
+        const arr = raw.split(",").map(par => {
+          const [nom, cant] = par.split(":");
+          return { nombre: (nom || "").trim(), total: Number(cant) || 0 };
+        }).filter(x => x.nombre && x.total > 0);
+        itemsJSON = JSON.stringify(arr);
+        cupoTotal = arr.reduce((a, b) => a + b.total, 0);
+      }
+
+      const actividad = {
+        ID: document.getElementById("edit-id").value,
+        Dia: document.getElementById("edit-dia").value,
+        Hora: document.getElementById("edit-hora").value,
+        Titulo: document.getElementById("edit-titulo").value.trim(),
+        Lugar: document.getElementById("edit-lugar").value.trim(),
+        Edad: document.getElementById("edit-edad").value.trim(),
+        Descripcion: document.getElementById("edit-desc").value.trim(),
+        TipoCupo: tipo,
+        CupoTotal: cupoTotal,
+        ItemsJSON: itemsJSON,
+        Paga: document.getElementById("edit-paga").value,
+        Precio: document.getElementById("edit-precio").value.trim(),
+        LinkPago: document.getElementById("edit-link-pago").value.trim(),
+        Estado: document.getElementById("edit-estado").value
+      };
+
+      if (!actividad.Titulo) return Swal.fire("Falta título", "Ingresá el nombre de la actividad.", "warning");
+
+      await enviarPost({ action: "guardar_actividad", pin: staffPinActivo, actividad });
+      cerrarFormActividad();
+      await cargarDatos(false);
+      Swal.fire("Guardado", "El cronograma fue actualizado.", "success");
+    }
+
+    async function eliminarActividadStaff(idActividad) {
+      const ok = await Swal.fire({ title: "¿Eliminar actividad?", icon: "warning", showCancelButton: true, confirmButtonText: "Eliminar" });
+      if (!ok.isConfirmed) return;
+      await enviarPost({ action: "eliminar_actividad", pin: staffPinActivo, idActividad });
+      await cargarDatos(false);
+    }
+
+    async function guardarAlertaStaff() {
+      const activa = document.getElementById("st-alerta-activa").value;
+      const mensaje = document.getElementById("st-alerta-msg").value.trim();
+      await enviarPost({ action: "guardar_alerta", pin: staffPinActivo, activa, mensaje });
+      await cargarDatos(false);
+      Swal.fire("Alerta actualizada", "", "success");
+    }
+
+    async function agregarFotoStaff() {
+      const fechaTitulo = document.getElementById("st-foto-titulo").value.trim();
+      const descripcion = document.getElementById("st-foto-desc").value.trim();
+      const linkDrive = document.getElementById("st-foto-link").value.trim();
+      if (!fechaTitulo || !linkDrive) return Swal.fire("Faltan datos", "Completá el título y el link de Google Drive.", "warning");
+
+      await enviarPost({ action: "agregar_foto", pin: staffPinActivo, fechaTitulo, descripcion, linkDrive });
+      document.getElementById("st-foto-titulo").value = "";
+      document.getElementById("st-foto-desc").value = "";
+      document.getElementById("st-foto-link").value = "";
+      await cargarDatos(false);
+      Swal.fire("Carpeta publicada", "Los huéspedes ya pueden verla en la pestaña Fotos.", "success");
+    }
+  </script>
+</body>
+</html>
