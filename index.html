@@ -275,7 +275,7 @@
       margin-bottom: 4px;
     }
 
-    input, select, textarea {
+    input[type="text"], input[type="tel"], input[type="number"], input[type="time"], input[type="url"], input[type="password"], select, textarea {
       width: 100%;
       padding: 11px 13px;
       border: 1.5px solid #CBD5E1;
@@ -288,6 +288,13 @@
 
     input:focus, select:focus, textarea:focus {
       border-color: var(--hj-orange);
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--hj-orange);
+      cursor: pointer;
     }
 
     .btn {
@@ -419,6 +426,15 @@
       border-color: var(--hj-blue);
     }
 
+    .guia-envio-box {
+      background: #ECFDF5;
+      border: 1.5px solid #10B981;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
     .oculto { display: none !important; }
   </style>
 </head>
@@ -506,22 +522,33 @@
         <button class="staff-tab" onclick="cambiarTabStaff('alertas-fotos', this)">⚠️ Alertas & Fotos</button>
       </div>
 
-      <!-- SUBTAB A: INSCRIPTOS, PAGOS, DIFUSIÓN Y GRILLA DNI -->
+      <!-- SUBTAB A: INSCRIPTOS, PAGOS, DIFUSIÓN GUIADA, GRILLA DNI Y EXCEL -->
       <div id="staff-inscriptos">
         <div class="input-group">
           <label>Filtrar por Actividad:</label>
           <select id="filtro-act-staff" onchange="renderInscriptosStaff()"></select>
         </div>
 
-        <!-- Difusión rápida a los anotados de esta actividad -->
+        <!-- Difusión rápida guiada y descarga Excel/CSV -->
         <div id="box-difusion-act" style="background:#FFF3E0; border:1px solid #FDBA74; padding:12px; border-radius:14px; margin-bottom:14px;">
-          <strong style="font-size:12px; color:#9A3412; display:block; margin-bottom:6px;">📢 Avisar cambio / recordatorio a los anotados de esta actividad:</strong>
-          <textarea id="msg-difusion-staff" rows="2" placeholder="Ej: ¡Hola! Por clima pasamos la actividad al Salón Kids en 15 min."></textarea>
-          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="abrirListaDifusion()">📲 Enviar 1 a 1 por WhatsApp</button>
-            <button class="btn btn-blue btn-sm" onclick="exportarGrillaDNI()">📄 Copiar Grilla DNI (Base)</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:12px; color:#9A3412;">📢 Aviso a los anotados:</strong>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#9A3412; cursor:pointer;">
+              <input type="checkbox" id="chk-seleccionar-todos" checked onchange="toggleSeleccionarTodos(this.checked)">
+              Seleccionar todos
+            </label>
           </div>
-          <div id="links-difusion-rapida" style="margin-top:10px;"></div>
+
+          <textarea id="msg-difusion-staff" rows="2" placeholder="Ej: ¡Hola! Por clima pasamos la actividad al Salón Kids en 15 min."></textarea>
+
+          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="iniciarEnvioGuiado()">📲 Iniciar Envío Guiado (1 a 1)</button>
+            <button class="btn btn-blue btn-sm" onclick="exportarGrillaDNI()">📄 Copiar Grilla DNI</button>
+            <button class="btn btn-success btn-sm" onclick="descargarExcelCSV()">📥 Descargar Excel (.csv)</button>
+          </div>
+
+          <!-- Asistente paso a paso de envío -->
+          <div id="zona-envio-guiado" class="guia-envio-box oculto"></div>
         </div>
 
         <div id="lista-inscriptos-staff"></div>
@@ -590,7 +617,6 @@
         <small>Al confirmar tu lugar se abrirá el link de pago para completar la reserva.</small>
       </div>
 
-      <!-- ZONA DE FORMULARIO DINÁMICO SEGÚN TIPO DE CUPO -->
       <div id="mod-form-inscripcion"></div>
     </div>
   </div>
@@ -729,6 +755,11 @@
     };
 
     let actividadActualModal = null;
+
+    // Variables para el Envío Guiado 1 a 1
+    let colaEnvioGuiado = [];
+    let indiceEnvioGuiado = 0;
+    let avisadosSet = new Set();
 
     /* =========================================================================
        INICIO Y SESIÓN DEL HUÉSPED
@@ -1171,7 +1202,7 @@
     }
 
     /* =========================================================================
-       PANEL STAFF (PIN, GESTIÓN DE CUPOS, DIFUSIÓN, GRILLA DNI Y EDICIÓN)
+       PANEL STAFF (PIN, SELECCIÓN MASIVA, ENVÍO GUIADO 1 A 1, EXCEL Y EDICIÓN)
        ========================================================================= */
     async function abrirAccesoStaff(btn) {
       if (staffPinActivo) {
@@ -1233,6 +1264,10 @@
       const cont = document.getElementById("lista-inscriptos-staff");
       const lista = appData.reservas.filter(r => r.ID_Actividad === idAct && r.EstadoReserva === "Confirmada");
 
+      // Reiniciar zona de envío guiado al cambiar de actividad
+      document.getElementById("zona-envio-guiado").classList.add("oculto");
+      document.getElementById("chk-seleccionar-todos").checked = true;
+
       if (lista.length === 0) {
         cont.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-muted);">No hay anotados en esta actividad todavía.</p>`;
         return;
@@ -1253,16 +1288,23 @@
 
         const telWA = String(r.WhatsApp).replace(/\D/g, "");
         const msjRecordatorio = encodeURIComponent(`¡Hola ${r.NombreTitular}! Te recordamos desde Recreación Howard Johnson tu reserva para "${r.Actividad}" (${r.Dia} a las ${r.Hora} hs).`);
+        const yaAvisado = avisadosSet.has(r.ID_Reserva);
 
         return `
           <div class="act-card" style="cursor:default;">
             <div class="act-top">
-              <strong>${r.NombreTitular} (Hab. ${r.Habitacion})</strong>
-              <span class="badge ${r.EstadoPago === 'Pagado' ? 'badge-libre' : 'badge-cupo'}">${r.EstadoPago}</span>
+              <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" class="chk-huesped-wa" value="${r.ID_Reserva}" checked onchange="actualizarEstadoSelectAll()">
+                <strong>${r.NombreTitular} (Hab. ${r.Habitacion})</strong>
+              </label>
+              <div>
+                ${yaAvisado ? `<span class="badge badge-libre" style="margin-right:4px;">✔ Avisado</span>` : ""}
+                <span class="badge ${r.EstadoPago === 'Pagado' ? 'badge-libre' : 'badge-cupo'}">${r.EstadoPago}</span>
+              </div>
             </div>
-            <p style="font-size:12px; color:var(--text-muted); margin:6px 0 10px 0;">${infoExtra}</p>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <a href="https://wa.me/549${telWA}?text=${msjRecordatorio}" target="_blank" class="btn btn-success btn-sm" style="text-decoration:none;">💬 WhatsApp</a>
+            <p style="font-size:12px; color:var(--text-muted); margin:6px 0 10px 26px;">${infoExtra}</p>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; padding-left:26px;">
+              <a href="https://wa.me/549${telWA}?text=${msjRecordatorio}" target="_blank" class="btn btn-success btn-sm" style="text-decoration:none;">💬 Recordatorio</a>
               ${r.EstadoPago === "Pendiente de pago" ? `<button class="btn btn-blue btn-sm" onclick="confirmarPagoStaff('${r.ID_Reserva}')">✔ Confirmar Pago</button>` : ""}
               <button class="btn btn-danger btn-sm" onclick="cancelarReserva('${r.ID_Reserva}')">Liberar cupo</button>
             </div>
@@ -1271,25 +1313,80 @@
       }).join("");
     }
 
-    function abrirListaDifusion() {
-      const idAct = document.getElementById("filtro-act-staff").value;
+    function toggleSeleccionarTodos(marcado) {
+      document.querySelectorAll(".chk-huesped-wa").forEach(chk => {
+        chk.checked = marcado;
+      });
+    }
+
+    function actualizarEstadoSelectAll() {
+      const todos = document.querySelectorAll(".chk-huesped-wa");
+      const marcados = document.querySelectorAll(".chk-huesped-wa:checked");
+      document.getElementById("chk-seleccionar-todos").checked = (todos.length > 0 && todos.length === marcados.length);
+    }
+
+    /* =========================================================================
+       ENVÍO GUIADO SECUENCIAL (1 A 1 CON BARRA DE PROGRESO)
+       ========================================================================= */
+    function iniciarEnvioGuiado() {
       const texto = document.getElementById("msg-difusion-staff").value.trim();
-      if (!texto) return Swal.fire("Escribí un mensaje", "Redactá primero el aviso que querés enviar.", "warning");
+      if (!texto) {
+        return Swal.fire("Escribí un mensaje", "Redactá primero el aviso que querés enviar a los huéspedes.", "warning");
+      }
 
-      const lista = appData.reservas.filter(r => r.ID_Actividad === idAct && r.EstadoReserva === "Confirmada");
-      const cont = document.getElementById("links-difusion-rapida");
+      const idsSeleccionados = Array.from(document.querySelectorAll(".chk-huesped-wa:checked")).map(c => c.value);
+      if (idsSeleccionados.length === 0) {
+        return Swal.fire("Ningún seleccionado", "Marcá al menos un huésped o tocá 'Seleccionar todos'.", "warning");
+      }
 
-      if (lista.length === 0) {
-        cont.innerHTML = `<small>No hay anotados en esta actividad.</small>`;
+      colaEnvioGuiado = appData.reservas.filter(r => idsSeleccionados.includes(r.ID_Reserva));
+      indiceEnvioGuiado = 0;
+
+      const zona = document.getElementById("zona-envio-guiado");
+      zona.classList.remove("oculto");
+      renderPasoEnvioGuiado();
+    }
+
+    function renderPasoEnvioGuiado() {
+      const zona = document.getElementById("zona-envio-guiado");
+      const texto = document.getElementById("msg-difusion-staff").value.trim();
+      const total = colaEnvioGuiado.length;
+
+      if (indiceEnvioGuiado >= total) {
+        zona.innerHTML = `
+          <strong style="color:#065F46; font-size:14px;">🎉 ¡Listo! Ya enviaste el aviso a los ${total} huéspedes seleccionados.</strong>
+        `;
         return;
       }
 
-      cont.innerHTML = `<p style="font-size:11px; margin-bottom:6px;">Tocá cada huésped para abrir su chat con el mensaje ya escrito:</p>` +
-        lista.map(r => {
-          const telWA = String(r.WhatsApp).replace(/\D/g, "");
-          const url = `https://wa.me/549${telWA}?text=${encodeURIComponent(`Hola ${r.NombreTitular}, ${texto}`)}`;
-          return `<a href="${url}" target="_blank" class="btn btn-success btn-sm" style="text-decoration:none; margin:3px;">📲 ${r.NombreTitular} (Hab ${r.Habitacion})</a>`;
-        }).join("");
+      const actual = colaEnvioGuiado[indiceEnvioGuiado];
+      const telWA = String(actual.WhatsApp).replace(/\D/g, "");
+      const url = `https://wa.me/549${telWA}?text=${encodeURIComponent(`¡Hola ${actual.NombreTitular}! ${texto}`)}`;
+
+      zona.innerHTML = `
+        <div style="font-size:12px; color:#065F46; margin-bottom:8px;">
+          Progreso: <strong>${indiceEnvioGuiado + 1} de ${total}</strong> huéspedes
+        </div>
+        <a href="${url}" target="_blank" class="btn btn-success" style="text-decoration:none; margin-bottom:6px;" onclick="avanzarEnvioGuiado('${actual.ID_Reserva}')">
+          📲 Enviar al ${indiceEnvioGuiado + 1}°: ${actual.NombreTitular} (Hab. ${actual.Habitacion})
+        </a>
+        <button class="btn btn-outline btn-sm" onclick="saltarEnvioGuiado()">Saltar este huésped ➔</button>
+      `;
+    }
+
+    function avanzarEnvioGuiado(idReserva) {
+      avisadosSet.add(idReserva);
+      indiceEnvioGuiado++;
+      setTimeout(() => {
+        renderInscriptosStaff();
+        document.getElementById("zona-envio-guiado").classList.remove("oculto");
+        renderPasoEnvioGuiado();
+      }, 400);
+    }
+
+    function saltarEnvioGuiado() {
+      indiceEnvioGuiado++;
+      renderPasoEnvioGuiado();
     }
 
     function exportarGrillaDNI() {
@@ -1315,6 +1412,77 @@
         title: "Grilla copiada al portapapeles",
         html: `<pre style="text-align:left; font-size:11px; background:#F8FAFC; padding:10px; border-radius:8px; max-height:220px; overflow:auto;">${textoFinal}</pre>`,
         icon: "success"
+      });
+    }
+
+    function descargarExcelCSV() {
+      const idAct = document.getElementById("filtro-act-staff").value;
+      const act = appData.cronograma.find(a => a.ID === idAct);
+      const lista = appData.reservas.filter(r => r.ID_Actividad === idAct && r.EstadoReserva === "Confirmada");
+
+      if (lista.length === 0) {
+        return Swal.fire("Sin anotados", "Todavía no hay reservas confirmadas para descargar en esta actividad.", "info");
+      }
+
+      const escaparCSV = (val) => `"${String(val || "").replace(/"/g, '""')}"`;
+      const filas = [];
+
+      filas.push([
+        "Actividad", "Dia", "Horario", "Habitacion",
+        "Apellido", "Nombre", "DNI",
+        "Titular Reserva", "WhatsApp", "Cantidad", "Detalle / Unidades", "Estado Pago"
+      ].map(escaparCSV).join(";"));
+
+      lista.forEach(r => {
+        let detalleStr = "";
+        try {
+          const det = JSON.parse(r.DetalleItems || "{}");
+          const keys = Object.keys(det);
+          if (keys.length > 0) detalleStr = keys.map(k => `${det[k]}x ${k}`).join(" | ");
+        } catch (e) {}
+
+        let nomina = [];
+        try { nomina = JSON.parse(r.NominaDNI || "[]"); } catch (e) {}
+
+        if (nomina.length > 0) {
+          nomina.forEach(p => {
+            filas.push([
+              r.Actividad, r.Dia, r.Hora, r.Habitacion,
+              p.apellido.toUpperCase(), p.nombre, p.dni,
+              r.NombreTitular, r.WhatsApp, 1, detalleStr, r.EstadoPago
+            ].map(escaparCSV).join(";"));
+          });
+        } else {
+          filas.push([
+            r.Actividad, r.Dia, r.Hora, r.Habitacion,
+            "-", r.NombreTitular, "-",
+            r.NombreTitular, r.WhatsApp, r.CantidadTotal, detalleStr, r.EstadoPago
+          ].map(escaparCSV).join(";"));
+        }
+      });
+
+      const contenidoCSV = "\uFEFF" + filas.join("\r\n");
+      const blob = new Blob([contenidoCSV], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const nombreArchivo = (act ? `${act.Titulo}_${act.Dia}` : "Anotados_Recreacion")
+        .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]/g, "_");
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `${nombreArchivo}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: "Archivo Excel (.csv) descargado",
+        showConfirmButton: false,
+        timer: 2000
       });
     }
 
