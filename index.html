@@ -711,9 +711,10 @@
 
   <script>
     /* =========================================================================
-       CONFIGURACIÓN: PEGÁ ACÁ TU URL DEL GOOGLE APPS SCRIPT
+       CONFIGURACIÓN DE TU GOOGLE APPS SCRIPT Y PIN STAFF
        ========================================================================= */
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMMLe9-BHUDXhSxKwjKnvRONX778UuJjh6tq5Qpv70Yiggay-tgiIBfW_AJ61XOxoB/exec";
+    const PIN_STAFF_LOCAL = "2026";
 
     const DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Especial"];
     let diaSeleccionado = "Lunes";
@@ -733,8 +734,7 @@
        INICIO Y SESIÓN DEL HUÉSPED
        ========================================================================= */
     window.onload = () => {
-      // Seleccionar día actual de la semana automáticamente
-      const hoyIdx = new Date().getDay(); // 0 Dom, 1 Lun...
+      const hoyIdx = new Date().getDay();
       const mapaDias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
       diaSeleccionado = mapaDias[hoyIdx] || "Lunes";
 
@@ -749,7 +749,7 @@
       cargarDatos(false);
     };
 
-    function ingresarApp() {
+    async function ingresarApp() {
       const nombre = document.getElementById("log-nombre").value.trim();
       const habitacion = document.getElementById("log-hab").value.trim();
       const whatsapp = document.getElementById("log-wa").value.trim();
@@ -765,8 +765,8 @@
       document.getElementById("login-overlay").style.display = "none";
       document.getElementById("header-usuario").innerText = `¡Hola, ${huesped.nombre}! (Hab. ${huesped.habitacion})`;
 
-      // Registrar en la pestaña Huespedes para futuras invitaciones
-      enviarPost({ action: "login_huesped", ...huesped });
+      await enviarPost({ action: "login_huesped", ...huesped });
+      setTimeout(() => cargarDatos(false), 1200);
     }
 
     /* =========================================================================
@@ -798,11 +798,13 @@
         Swal.fire("Modo Vista Previa", "Pegá tu URL de Google Apps Script en el código para guardar cambios reales en la nube.", "info");
         return { status: "ok" };
       }
-      const resp = await fetch(SCRIPT_URL, {
+      await fetch(SCRIPT_URL, {
         method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      return await resp.json();
+      return { status: "ok" };
     }
 
     function cargarDatosDemoLocal() {
@@ -820,32 +822,15 @@
               { nombre: "Rodado 20 (Niños)", total: 3, disponibles: 3 }
             ],
             Paga: "NO", Precio: "", LinkPago: "", Estado: "Activa"
-          },
-          {
-            ID: "ACT-2", Dia: diaSeleccionado, Hora: "15:00", Titulo: "Caminata Cerro de la Cruz",
-            Lugar: "Lobby Principal", Edad: "+8 años",
-            Descripcion: "Ascenso panorámico guiado. Completá Nombre, Apellido y DNI de cada integrante.",
-            TipoCupo: "nomina", CupoTotal: 15, Disponibles: 15, ItemsEstado: [],
-            Paga: "NO", Precio: "", LinkPago: "", Estado: "Activa"
-          },
-          {
-            ID: "ACT-3", Dia: diaSeleccionado, Hora: "17:30", Titulo: "Aquagym & Juegos en Pileta",
-            Lugar: "Piscina Climatizada", Edad: "Familiar",
-            Descripcion: "Actividad libre sin inscripción previa.",
-            TipoCupo: "libre", CupoTotal: 0, Disponibles: 0, ItemsEstado: [],
-            Paga: "NO", Precio: "", LinkPago: "", Estado: "Activa"
           }
         ],
         reservas: [],
-        fotos: [
-          { ID_Foto: "FOT-1", FechaTitulo: "Jornada de Hoy - Álbum Google Drive", Descripcion: "Buscate en las fotos y videos del día y descargá los que quieras.", LinkDrive: "https://drive.google.com/" }
-        ]
+        fotos: []
       };
       renderTodo();
     }
 
     function renderTodo() {
-      // Banner de Alerta
       const banner = document.getElementById("banner-alerta");
       if (appData.alerta && appData.alerta.Activa === "SI" && appData.alerta.Mensaje) {
         document.getElementById("texto-alerta").innerText = appData.alerta.Mensaje;
@@ -972,7 +957,7 @@
           <button class="btn btn-primary" onclick="confirmarInscripcion()">Confirmar Reserva</button>
         `;
       } else if (act.TipoCupo === "inventario") {
-        const itemsHtml = act.ItemsEstado.map((it, idx) => `
+        const itemsHtml = act.ItemsEstado.map((it) => `
           <div class="item-stock-row">
             <div>
               <strong style="font-size:14px;">${it.nombre}</strong>
@@ -1061,7 +1046,7 @@
 
       Swal.fire({ title: "Registrando reserva...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
-      const res = await enviarPost({
+      await enviarPost({
         action: "crear_reserva",
         idActividad: act.ID,
         actividad: act.Titulo,
@@ -1077,21 +1062,22 @@
       });
 
       cerrarModalActividad();
-      await cargarDatos(false);
-
-      if (act.Paga === "SI" && act.LinkPago) {
-        Swal.fire({
-          icon: "success",
-          title: "¡Cupo reservado!",
-          text: "Tu lugar ya está bloqueado. Tocá el botón para abonar ahora y confirmar tu pago.",
-          confirmButtonText: "💳 Ir a Pagar Ahora",
-          confirmButtonColor: "#F57C00"
-        }).then(() => {
-          window.open(act.LinkPago, "_blank");
-        });
-      } else {
-        Swal.fire("¡Listo!", `Ya estás anotado en ${act.Titulo}. Podés ver o cancelar tu reserva en "Mis Reservas".`, "success");
-      }
+      setTimeout(async () => {
+        await cargarDatos(false);
+        if (act.Paga === "SI" && act.LinkPago) {
+          Swal.fire({
+            icon: "success",
+            title: "¡Cupo reservado!",
+            text: "Tu lugar ya está bloqueado. Tocá el botón para abonar ahora y confirmar tu pago.",
+            confirmButtonText: "💳 Ir a Pagar Ahora",
+            confirmButtonColor: "#F57C00"
+          }).then(() => {
+            window.open(act.LinkPago, "_blank");
+          });
+        } else {
+          Swal.fire("¡Listo!", `Ya estás anotado en ${act.Titulo}. Podés ver o cancelar tu reserva en "Mis Reservas".`, "success");
+        }
+      }, 1500);
     }
 
     function cerrarModalActividad() {
@@ -1139,14 +1125,14 @@
             <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Detalle: <strong>${detalleTexto}</strong></p>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               ${btnPago}
-              <button class="btn btn-danger btn-sm" onclick="cancelarReserva('${r.ID_Reserva}', false)">Cancelar reserva</button>
+              <button class="btn btn-danger btn-sm" onclick="cancelarReserva('${r.ID_Reserva}')">Cancelar reserva</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    async function cancelarReserva(idReserva, esStaff) {
+    async function cancelarReserva(idReserva) {
       const ok = await Swal.fire({
         title: "¿Cancelar esta reserva?",
         text: "Los cupos o bicicletas volverán a quedar disponibles para otros huéspedes.",
@@ -1157,9 +1143,12 @@
       });
       if (!ok.isConfirmed) return;
 
+      Swal.fire({ title: "Liberando cupo...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       await enviarPost({ action: "cancelar_reserva", idReserva });
-      await cargarDatos(false);
-      Swal.fire("Cupo liberado", "La reserva fue cancelada correctamente.", "success");
+      setTimeout(async () => {
+        await cargarDatos(false);
+        Swal.fire("Cupo liberado", "La reserva fue cancelada correctamente.", "success");
+      }, 1500);
     }
 
     /* =========================================================================
@@ -1201,15 +1190,7 @@
 
       if (!pin) return;
 
-      if (SCRIPT_URL.includes("PEGAR_AQUI")) {
-        staffPinActivo = pin;
-        navegar("staff", btn);
-        renderStaffPanel();
-        return;
-      }
-
-      const res = await enviarPost({ action: "validar_pin", pin });
-      if (res.status === "ok") {
+      if (pin === PIN_STAFF_LOCAL) {
         staffPinActivo = pin;
         navegar("staff", btn);
         renderStaffPanel();
@@ -1233,7 +1214,6 @@
     }
 
     function renderStaffPanel() {
-      // Llenar selector de actividades
       const sel = document.getElementById("filtro-act-staff");
       const valPrevio = sel.value;
       sel.innerHTML = appData.cronograma.map(a =>
@@ -1284,14 +1264,13 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <a href="https://wa.me/549${telWA}?text=${msjRecordatorio}" target="_blank" class="btn btn-success btn-sm" style="text-decoration:none;">💬 WhatsApp</a>
               ${r.EstadoPago === "Pendiente de pago" ? `<button class="btn btn-blue btn-sm" onclick="confirmarPagoStaff('${r.ID_Reserva}')">✔ Confirmar Pago</button>` : ""}
-              <button class="btn btn-danger btn-sm" onclick="cancelarReserva('${r.ID_Reserva}', true)">Liberar cupo</button>
+              <button class="btn btn-danger btn-sm" onclick="cancelarReserva('${r.ID_Reserva}')">Liberar cupo</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    // Difusión rápida en 1 clic por cada anotado de la actividad seleccionada
     function abrirListaDifusion() {
       const idAct = document.getElementById("filtro-act-staff").value;
       const texto = document.getElementById("msg-difusion-staff").value.trim();
@@ -1313,7 +1292,6 @@
         }).join("");
     }
 
-    // Exportar / Copiar grilla DNI para entregar en la base (Cerro de la Cruz)
     function exportarGrillaDNI() {
       const idAct = document.getElementById("filtro-act-staff").value;
       const act = appData.cronograma.find(a => a.ID === idAct);
@@ -1341,9 +1319,12 @@
     }
 
     async function confirmarPagoStaff(idReserva) {
+      Swal.fire({ title: "Confirmando pago...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       await enviarPost({ action: "confirmar_pago", pin: staffPinActivo, idReserva });
-      await cargarDatos(false);
-      Swal.fire("Pago confirmado", "", "success");
+      setTimeout(async () => {
+        await cargarDatos(false);
+        Swal.fire("Pago confirmado", "", "success");
+      }, 1500);
     }
 
     /* =========================================================================
@@ -1446,25 +1427,35 @@
 
       if (!actividad.Titulo) return Swal.fire("Falta título", "Ingresá el nombre de la actividad.", "warning");
 
+      Swal.fire({ title: "Guardando actividad...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       await enviarPost({ action: "guardar_actividad", pin: staffPinActivo, actividad });
       cerrarFormActividad();
-      await cargarDatos(false);
-      Swal.fire("Guardado", "El cronograma fue actualizado.", "success");
+      setTimeout(async () => {
+        await cargarDatos(false);
+        Swal.fire("Guardado", "El cronograma fue actualizado.", "success");
+      }, 1500);
     }
 
     async function eliminarActividadStaff(idActividad) {
       const ok = await Swal.fire({ title: "¿Eliminar actividad?", icon: "warning", showCancelButton: true, confirmButtonText: "Eliminar" });
       if (!ok.isConfirmed) return;
+      Swal.fire({ title: "Eliminando...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       await enviarPost({ action: "eliminar_actividad", pin: staffPinActivo, idActividad });
-      await cargarDatos(false);
+      setTimeout(async () => {
+        await cargarDatos(false);
+        Swal.close();
+      }, 1500);
     }
 
     async function guardarAlertaStaff() {
       const activa = document.getElementById("st-alerta-activa").value;
       const mensaje = document.getElementById("st-alerta-msg").value.trim();
+      Swal.fire({ title: "Actualizando alerta...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       await enviarPost({ action: "guardar_alerta", pin: staffPinActivo, activa, mensaje });
-      await cargarDatos(false);
-      Swal.fire("Alerta actualizada", "", "success");
+      setTimeout(async () => {
+        await cargarDatos(false);
+        Swal.fire("Alerta actualizada", "", "success");
+      }, 1500);
     }
 
     async function agregarFotoStaff() {
@@ -1473,12 +1464,15 @@
       const linkDrive = document.getElementById("st-foto-link").value.trim();
       if (!fechaTitulo || !linkDrive) return Swal.fire("Faltan datos", "Completá el título y el link de Google Drive.", "warning");
 
+      Swal.fire({ title: "Publicando carpeta...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       await enviarPost({ action: "agregar_foto", pin: staffPinActivo, fechaTitulo, descripcion, linkDrive });
       document.getElementById("st-foto-titulo").value = "";
       document.getElementById("st-foto-desc").value = "";
       document.getElementById("st-foto-link").value = "";
-      await cargarDatos(false);
-      Swal.fire("Carpeta publicada", "Los huéspedes ya pueden verla en la pestaña Fotos.", "success");
+      setTimeout(async () => {
+        await cargarDatos(false);
+        Swal.fire("Carpeta publicada", "Los huéspedes ya pueden verla en la pestaña Fotos.", "success");
+      }, 1500);
     }
   </script>
 </body>
