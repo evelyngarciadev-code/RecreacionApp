@@ -1956,7 +1956,7 @@
           faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
         ]);
 
-        const opcionesDeteccion = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 });
+        const opcionesDeteccion = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.55 });
         const selfieImg = await faceapi.bufferToImage(input.files[0]);
         const selfieDets = await faceapi.detectAllFaces(selfieImg, opcionesDeteccion)
           .withFaceLandmarks()
@@ -1970,10 +1970,11 @@
         selfieDets.sort((a, b) => (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height));
         const rostroPrincipal = selfieDets[0];
 
-        const faceMatcher = new faceapi.FaceMatcher(rostroPrincipal, 0.72);
+        const UMBRAL_PARECIDO = 0.62;
+        const faceMatcher = new faceapi.FaceMatcher(rostroPrincipal, UMBRAL_PARECIDO);
         estadoTxt.innerText = `🔍 Buscando tu rostro en ${todasLasFotos.length} fotos...`;
 
-        const coincidencias = [];
+        const coincidenciasConPuntaje = [];
         for (const foto of todasLasFotos) {
           try {
             if (!foto.driveId) continue;
@@ -1989,10 +1990,21 @@
               .withFaceLandmarks()
               .withFaceDescriptors();
 
-            const match = dets.some(d => faceMatcher.findBestMatch(d.descriptor).distance <= 0.72);
-            if (match) coincidencias.push(foto);
+            let mejorDistancia = 999;
+            dets.forEach(d => {
+              const dist = faceMatcher.findBestMatch(d.descriptor).distance;
+              if (dist < mejorDistancia) mejorDistancia = dist;
+            });
+
+            if (mejorDistancia <= UMBRAL_PARECIDO) {
+              coincidenciasConPuntaje.push({ foto, distancia: mejorDistancia });
+            }
           } catch (err) {}
         }
+
+        // Ordena de mayor a menor parecido real
+        coincidenciasConPuntaje.sort((a, b) => a.distancia - b.distancia);
+        const coincidencias = coincidenciasConPuntaje.map(item => item.foto);
 
         fotosFiltradasPorSelfie = coincidencias;
         document.getElementById("btn-reset-selfie").classList.remove("oculto");
