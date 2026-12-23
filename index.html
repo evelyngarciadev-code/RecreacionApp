@@ -910,7 +910,7 @@
             <label>Link carpeta completa Google Drive (Opcional)</label>
             <input type="url" id="st-foto-link" placeholder="https://drive.google.com/drive/folders/...">
           </div>
-          <button class="btn btn-primary btn-sm" onclick="subirMediaStaff(null)">Publicar Álbum</button>
+          <button class="btn btn-primary btn-sm" onclick="subirMediaStaff()">Publicar Álbum</button>
         </div>
 
         <div style="background:#fff; padding:16px; border-radius:18px; border:1.5px solid #E2E8F0;">
@@ -1297,7 +1297,7 @@
     }
 
     /* =========================================================================
-       SINCRONIZACIÓN CON GOOGLE SHEETS (CON VERIFICACIÓN REAL DE RESPUESTA)
+       SINCRONIZACIÓN CON GOOGLE SHEETS
        ========================================================================= */
     async function cargarDatos(mostrarToast) {
       try {
@@ -1867,7 +1867,7 @@
     }
 
     /* =========================================================================
-       FOTOS Y VIDEOS + BUSCADOR POR SELFIE CON IA FACIAL
+       FOTOS Y VIDEOS + BUSCADOR POR SELFIE CON IA FACIAL CALIBRADA
        ========================================================================= */
     function renderFotos() {
       const cont = document.getElementById("lista-fotos");
@@ -1943,10 +1943,10 @@
       });
 
       if (todasLasFotos.length === 0) {
-        return Swal.fire("Sin fotos cargadas para IA", "Todavía no hay fotos subidas en la galería directa de hoy. Revisá las carpetas de Drive abajo.", "info");
+        return Swal.fire("Sin fotos cargadas para IA", "Todavía no hay fotos subidas en la galería directa de hoy.", "info");
       }
 
-      estadoTxt.innerText = "⏳ Cargando inteligencia artificial facial (puede demorar unos segundos la primera vez)...";
+      estadoTxt.innerText = "⏳ Analizando tu selfie (puede demorar unos segundos la primera vez)...";
 
       try {
         const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
@@ -1956,26 +1956,40 @@
           faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
         ]);
 
+        const opcionesDeteccion = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 });
         const selfieImg = await faceapi.bufferToImage(input.files[0]);
-        const selfieDet = await faceapi.detectSingleFace(selfieImg).withFaceLandmarks().withFaceDescriptor();
+        const selfieDets = await faceapi.detectAllFaces(selfieImg, opcionesDeteccion)
+          .withFaceLandmarks()
+          .withFaceDescriptors();
 
-        if (!selfieDet) {
+        if (!selfieDets || selfieDets.length === 0) {
           estadoTxt.innerText = "";
-          return Swal.fire("No detectamos tu rostro", "Probá sacar otra selfie mirando de frente y con buena luz.", "warning");
+          return Swal.fire("No detectamos tu rostro", "Probá sacar otra selfie mirando más de frente y con buena luz.", "warning");
         }
 
-        const faceMatcher = new faceapi.FaceMatcher(selfieDet, 0.58);
+        selfieDets.sort((a, b) => (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height));
+        const rostroPrincipal = selfieDets[0];
+
+        const faceMatcher = new faceapi.FaceMatcher(rostroPrincipal, 0.72);
         estadoTxt.innerText = `🔍 Buscando tu rostro en ${todasLasFotos.length} fotos...`;
 
         const coincidencias = [];
         for (const foto of todasLasFotos) {
           try {
+            if (!foto.driveId) continue;
+            const resImg = await fetch(`${SCRIPT_URL}?imgId=${foto.driveId}`);
+            const jsonImg = await resImg.json();
+            if (!jsonImg.dataUrl) continue;
+
             const imgEl = new Image();
-            imgEl.crossOrigin = "anonymous";
-            imgEl.src = foto.url;
+            imgEl.src = jsonImg.dataUrl;
             await new Promise((res, rej) => { imgEl.onload = res; imgEl.onerror = rej; });
-            const dets = await faceapi.detectAllFaces(imgEl).withFaceLandmarks().withFaceDescriptors();
-            const match = dets.some(d => faceMatcher.findBestMatch(d.descriptor).label !== "unknown");
+
+            const dets = await faceapi.detectAllFaces(imgEl, opcionesDeteccion)
+              .withFaceLandmarks()
+              .withFaceDescriptors();
+
+            const match = dets.some(d => faceMatcher.findBestMatch(d.descriptor).distance <= 0.72);
             if (match) coincidencias.push(foto);
           } catch (err) {}
         }
@@ -2200,7 +2214,7 @@
       Swal.fire("Cupón canjeado", "", "success");
     }
 
-    function comprimirImagenBase64(file, maxWidth = 800, quality = 0.68) {
+    function comprimirImagenBase64(file, maxWidth = 1200, quality = 0.78) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
