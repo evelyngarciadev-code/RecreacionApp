@@ -48,12 +48,18 @@
 
     @keyframes floatHowie {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-6px) rotate(3deg); }
+      50% { transform: translateY(-7px) rotate(4deg); }
     }
 
     @keyframes bounceHowie {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.08) rotate(-3deg); }
+    }
+
+    @keyframes flyInHowie {
+      0% { opacity: 0; transform: translate(-120px, 60px) scale(0.4) rotate(-25deg); }
+      65% { opacity: 1; transform: translate(12px, -10px) scale(1.06) rotate(5deg); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
     }
 
     @keyframes popIn {
@@ -68,6 +74,7 @@
       background: linear-gradient(155deg, var(--hj-blue) 0%, #002B59 100%);
       z-index: 1000;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -86,9 +93,9 @@
     }
 
     .howie-avatar {
-      width: 104px;
-      height: 104px;
-      margin: -72px auto 10px auto;
+      width: 112px;
+      height: 112px;
+      margin: -76px auto 10px auto;
       background: #FFFFFF;
       border-radius: 50%;
       padding: 6px;
@@ -97,10 +104,68 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: floatHowie 3s ease-in-out infinite;
+      animation: floatHowie 2.8s ease-in-out infinite;
     }
 
     .howie-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .btn-staff-discreto {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= BIENVENIDA ANIMADA DE HOWIE VOLANDO ================= */
+    #howie-welcome-fly {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 980;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #howie-welcome-fly.visible { display: flex; }
+
+    .welcome-fly-card {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 28px;
+      padding: 24px 20px;
+      text-align: center;
+      border-top: 7px solid var(--hj-orange);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+      animation: flyInHowie 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .welcome-fly-img {
+      width: 96px;
+      height: 96px;
+      margin: -66px auto 8px auto;
+      background: #fff;
+      border-radius: 50%;
+      padding: 5px;
+      border: 3px solid var(--hj-orange);
+      animation: floatHowie 2.4s ease-in-out infinite;
+    }
+
+    .welcome-fly-img img {
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -113,7 +178,7 @@
       border: 1.5px solid #FDE68A;
       border-radius: 22px;
       padding: 12px 14px;
-      margin: 10px 14px 4px 14px;
+      margin: 10px 14px 8px 14px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -193,13 +258,13 @@
       cursor: pointer;
     }
 
-    /* ================= HEADER ================= */
+    /* ================= HEADER LIMPIO CON LOGO ================= */
     header {
       background: linear-gradient(135deg, var(--hj-blue) 0%, var(--hj-blue-light) 100%);
       color: #FFFFFF;
-      padding: 16px 16px 20px 16px;
-      border-bottom-left-radius: 28px;
-      border-bottom-right-radius: 28px;
+      padding: 13px 16px 15px 16px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
       box-shadow: 0 8px 24px rgba(0, 74, 151, 0.25);
       position: sticky;
       top: 0;
@@ -210,25 +275,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
-    .header-saludo small {
-      display: block;
-      font-size: 9.5px;
-      font-weight: 700;
-      opacity: 0.88;
-      letter-spacing: 0.5px;
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
     }
 
-    .header-saludo h2 {
-      font-size: 15px;
-      font-weight: 800;
+    .header-logo-badge {
+      background: #FFFFFF;
+      color: var(--hj-blue);
+      font-weight: 900;
+      font-size: 13px;
+      padding: 5px 9px;
+      border-radius: 12px;
+      border-bottom: 3px solid var(--hj-orange);
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .header-acciones {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
       flex-shrink: 0;
     }
@@ -236,7 +308,7 @@
     .pill-fichas {
       background: linear-gradient(135deg, #F59E0B, #D97706);
       color: #FFFFFF;
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 20px;
       font-size: 12px;
       font-weight: 800;
@@ -250,41 +322,58 @@
       border: 1px solid rgba(255,255,255,0.35);
       color: #fff;
       border-radius: 12px;
-      padding: 6px 9px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* ================= TABS DÍAS ================= */
-    .dias-scroll {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 12px 14px 8px 14px;
-      scrollbar-width: none;
-    }
-    .dias-scroll::-webkit-scrollbar { display: none; }
-
-    .dia-pill {
-      background: #FFFFFF;
-      color: var(--text-muted);
-      border: 2px solid #E2E8F0;
-      padding: 8px 16px;
-      border-radius: 22px;
+      padding: 6px 10px;
       font-size: 13px;
       font-weight: 800;
-      white-space: nowrap;
       cursor: pointer;
-      transition: all 0.2s;
     }
 
-    .dia-pill.activo {
-      background: var(--hj-orange);
-      color: #FFFFFF;
+    /* ================= SELECTOR DE DÍAS REDONDEADOS ================= */
+    .dias-grid-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+      padding: 8px 14px 16px 14px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .dia-btn-card {
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-bottom: 4px solid var(--hj-blue);
+      border-radius: 22px;
+      padding: 16px 12px;
+      text-align: center;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--hj-blue);
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.05);
+      transition: transform 0.14s, background 0.14s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .dia-btn-card:active {
+      transform: scale(0.96);
+      background: var(--hj-orange-soft);
+      border-bottom-color: var(--hj-orange);
+    }
+
+    .dia-btn-card.hoy {
       border-color: var(--hj-orange);
-      box-shadow: 0 5px 14px rgba(245, 124, 0, 0.35);
-      transform: translateY(-1px);
+      border-bottom-color: var(--hj-orange);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF8EE 100%);
+    }
+
+    .dia-btn-card span.sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
     /* ================= CONTENEDORES & TARJETAS ================= */
@@ -434,7 +523,22 @@
       align-items: center;
     }
 
-    /* ================= GALERÍA FOTOS + IA FACIAL ================= */
+    /* ================= GALERÍA ÁLBUMES + IA FACIAL ================= */
+    .album-folder-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 10px;
+      border: 1.5px solid #E2E8F0;
+      border-left: 6px solid var(--hj-orange);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(15, 23, 42, 0.05);
+    }
+    .album-folder-card:active { transform: scale(0.98); }
+
     .galeria-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -484,6 +588,21 @@
       font-size: 13px;
       font-weight: 900;
       cursor: pointer;
+    }
+
+    /* ================= MINIJUEGOS ================= */
+    .game-card-menu {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1.5px solid #E2E8F0;
+      border-left: 6px solid var(--hj-blue);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(15, 23, 42, 0.05);
     }
 
     /* ================= FORMULARIOS & BOTONES ================= */
@@ -669,14 +788,14 @@
 </head>
 <body>
 
-  <!-- ================= 1. PANTALLA DE INGRESO HUÉSPED ================= -->
+  <!-- ================= 1. PANTALLA DE INGRESO HUÉSPED + BOTÓN STAFF SUTIL ================= -->
   <div id="login-overlay">
     <div class="login-card">
       <div class="howie-avatar">
-        <img src="img/howie.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3069/3069172.png'" alt="Howie">
+        <img src="img/howie.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3069/3069172.png'" alt="Howie saludando">
       </div>
-      <h1 style="font-size:22px; color:var(--hj-blue); font-weight:900; margin-bottom:4px;">¡Hola! Soy Howie 🦉</h1>
-      <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">Ingresá tus datos una sola vez para explorar actividades, sumar fichas por premios y descargar tus fotos.</p>
+      <h1 style="font-size:22px; color:var(--hj-blue); font-weight:900; margin-bottom:4px;">¡Hola! Soy Howie 👋🦉</h1>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">Ingresá tus datos una sola vez para anotarte a las actividades, ganar premios y descargar tus fotos.</p>
 
       <div class="input-group">
         <label>Nombre y Apellido</label>
@@ -693,9 +812,28 @@
 
       <button class="btn btn-primary" onclick="ingresarApp()">¡Comenzar la Aventura!</button>
     </div>
+
+    <button class="btn-staff-discreto" onclick="abrirLoginStaffSutil()">Staff</button>
   </div>
 
-  <!-- ================= 2. MODAL CENTRAL DE ALERTA CON X ================= -->
+  <!-- ================= 2. ANIMACIÓN DE HOWIE VOLANDO Y SALUDANDO ================= -->
+  <div id="howie-welcome-fly" onclick="if(event.target===this) cerrarBienvenidaHowie()">
+    <div class="welcome-fly-card">
+      <div class="welcome-fly-img">
+        <img src="img/howie.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3069/3069172.png'" alt="Howie volando">
+      </div>
+      <h3 style="color:var(--hj-blue); font-size:19px; font-weight:900; margin-bottom:6px;">¡Bienvenido a la diversión! 🦉</h3>
+      <p style="font-size:13px; color:var(--text-main); line-height:1.45; margin-bottom:14px;">
+        Acá tenés el cronograma del hotel, tus reservas, fotos con IA y minijuegos. ¡Instalá la app en tu celu para tenerla siempre a mano!
+      </p>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button class="btn btn-primary btn-sm" onclick="cerrarBienvenidaHowie(); instalarAppPWA();">📲 Descargar App</button>
+        <button class="btn btn-blue btn-sm" onclick="cerrarBienvenidaHowie()">¡A jugar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. MODAL CENTRAL DE ALERTA CON X ================= -->
   <div id="modal-alerta-central" onclick="if(event.target===this) cerrarAlertaCentral()">
     <div class="alerta-card-central">
       <button class="btn-cerrar-alerta" onclick="cerrarAlertaCentral()" aria-label="Cerrar alerta">✕</button>
@@ -706,39 +844,57 @@
     </div>
   </div>
 
-  <!-- ================= HEADER ================= -->
+  <!-- ================= HEADER LIMPIO CON LOGO ================= -->
   <header>
     <div class="header-top">
-      <div class="header-saludo">
-        <small>HOWARD JOHNSON VILLA CARLOS PAZ</small>
-        <h2 id="header-usuario">Recreación & Aventuras</h2>
+      <div class="header-brand">
+        <div class="header-logo-badge">
+          <img src="img/logo-hj.png" onerror="this.style.display='none'" alt="HJ" style="height:20px;">
+          <span>HOWARD JOHNSON</span>
+        </div>
       </div>
       <div class="header-acciones">
-        <div class="pill-fichas" onclick="navegar('premios', document.getElementById('nav-btn-premios'))">
+        <div id="pill-monedas-header" class="pill-fichas" onclick="navegar('premios', document.getElementById('nav-btn-premios'))">
           🪙 <span id="contador-fichas-header">0</span>/3
         </div>
-        <button id="btn-instalar-pwa" class="btn-header" onclick="instalarAppPWA()" title="Instalar App">📲</button>
-        <button class="btn-header" onclick="cargarDatos(true)" title="Actualizar">↻</button>
-        <button class="btn-header" onclick="cerrarSesionHuesped()" title="Cerrar Sesión">🚪</button>
+        <button id="btn-instalar-pwa" class="btn-header" onclick="instalarAppPWA()" title="Descargar App">📲</button>
+        <button class="btn-header" onclick="cerrarSesionGlobal()" title="Cerrar Sesión">🚪</button>
       </div>
     </div>
   </header>
 
-  <!-- ================= SECCIÓN 1: CRONOGRAMA ================= -->
+  <!-- ================= SECCIÓN 1: CRONOGRAMA (DÍAS -> ACTIVIDADES) ================= -->
   <div id="sec-cronograma" class="seccion activa">
-    <div class="howie-guide-banner">
-      <div class="howie-mini">
-        <img src="img/howie.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3069/3069172.png'" alt="Howie">
+    <div id="vista-selector-dias">
+      <div class="howie-guide-banner">
+        <div class="howie-mini">
+          <img src="img/howie.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3069/3069172.png'" alt="Howie">
+        </div>
+        <div class="howie-bubble-text">
+          <strong>¡Explorá la semana con Howie!</strong>
+          Apretá el día de la semana para conocer cuáles son las actividades disponibles.
+        </div>
       </div>
-      <div class="howie-bubble-text">
-        <strong>¡Elegí tu aventura del día!</strong>
-        Tocá cualquier actividad para ver detalles, anotarte o dejar tu reseña y ganar fichas.
-      </div>
+
+      <div class="dias-grid-selector" id="grid-dias-semana"></div>
     </div>
 
-    <div class="dias-scroll" id="tabs-dias"></div>
-    <div class="contenedor" id="lista-actividades">
-      <p style="text-align:center; padding:30px; color:var(--text-muted);">Cargando actividades de Howie...</p>
+    <div id="vista-actividades-dia" class="oculto">
+      <div style="padding:10px 14px 0 14px; max-width:640px; margin:0 auto;">
+        <button class="btn btn-outline btn-sm" onclick="volverASelectorDias()">⬅ Cambiar día</button>
+      </div>
+
+      <div class="howie-guide-banner">
+        <div class="howie-mini">
+          <img src="img/howie.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3069/3069172.png'" alt="Howie">
+        </div>
+        <div class="howie-bubble-text">
+          <strong id="titulo-dia-elegido">¡Elegí tu aventura del día!</strong>
+          Tocá cualquier actividad para ver detalles, anotarte o dejar tu reseña.
+        </div>
+      </div>
+
+      <div class="contenedor" id="lista-actividades"></div>
     </div>
   </div>
 
@@ -750,7 +906,7 @@
       </div>
       <div class="howie-bubble-text">
         <strong>Tus lugares reservados</strong>
-        Al terminar cada actividad, dejá tu reseña en Google y sumá fichas para el Tragamonedas.
+        Cuando comience cada actividad vas a poder dejar tu reseña y sumar fichas.
       </div>
     </div>
     <div class="contenedor">
@@ -766,7 +922,7 @@
       </div>
       <div class="howie-bubble-text">
         <strong>¡Juntá 3 fichas y ganá siempre!</strong>
-        Tenés <span id="fichas-texto-banner" style="color:var(--hj-orange); font-weight:900;">0 fichas</span> acumuladas. Dejá reseñas en las actividades para sumar más.
+        Tenés <span id="fichas-texto-banner" style="color:var(--hj-orange); font-weight:900;">0 fichas</span> acumuladas. Dejá reseñas en las actividades del día para sumar más.
       </div>
     </div>
 
@@ -785,6 +941,10 @@
         <button id="btn-girar-slot" class="btn btn-gold" onclick="girarTragamonedas()">
           🎰 ¡Girar Tragamonedas (3 Fichas)!
         </button>
+
+        <button class="btn btn-outline btn-sm" style="margin-top:10px; background:rgba(255,255,255,0.92); color:#004A97;" onclick="simularFichaResenaPrueba()">
+          🧪 Simular Reseña (+1 Ficha de prueba)
+        </button>
       </div>
 
       <h3 style="color:var(--hj-blue); font-size:16px; margin-bottom:10px;">🎟️ Mis Cupones Ganados</h3>
@@ -792,7 +952,7 @@
     </div>
   </div>
 
-  <!-- ================= SECCIÓN 4: FOTOS Y VIDEOS + IA FACIAL MULTI-FAMILIA ================= -->
+  <!-- ================= SECCIÓN 4: FOTOS Y VIDEOS ================= -->
   <div id="sec-fotos" class="seccion">
     <div class="howie-guide-banner">
       <div class="howie-mini">
@@ -800,43 +960,129 @@
       </div>
       <div class="howie-bubble-text">
         <strong>¡Buscate en las fotos del día!</strong>
-        Subí una selfie de cada integrante de la familia para filtrar sus fotos automáticamente.
+        Elegí en qué álbum buscar con IA o abrí cualquiera para ver y descargar tus recuerdos.
       </div>
     </div>
 
     <div class="contenedor">
       <div style="background:#fff; padding:14px; border-radius:20px; margin-bottom:14px; border:1.5px solid #E2E8F0; text-align:center;">
+        <div class="input-group" style="margin-bottom:8px;">
+          <label>Dónde buscar con IA:</label>
+          <select id="select-album-ia">
+            <option value="TODOS">📁 En todos los álbumes publicados</option>
+          </select>
+        </div>
+
         <input type="file" id="inp-selfie-ia" accept="image/*" capture="user" class="oculto" onchange="buscarPorSelfieIA(this)">
         <button class="btn btn-primary" onclick="document.getElementById('inp-selfie-ia').click()">
           🤳 Buscarme por Selfie (IA Facial)
         </button>
         <button id="btn-reset-selfie" class="btn btn-outline btn-sm oculto" style="margin-top:8px;" onclick="limpiarFiltroSelfie()">
-          Mostrar todas las fotos y videos
+          Volver a la lista de álbumes
         </button>
         <p id="estado-ia-facial" style="font-size:11px; color:var(--text-muted); margin-top:6px;"></p>
       </div>
 
-      <div id="lista-fotos"></div>
+      <div id="vista-lista-albumes"></div>
+      <div id="vista-interior-album" class="oculto"></div>
     </div>
   </div>
 
-  <!-- ================= SECCIÓN 5: PANEL STAFF ================= -->
+  <!-- ================= SECCIÓN 5: MINIJUEGOS HOWIE ================= -->
+  <div id="sec-minijuegos" class="seccion">
+    <div class="howie-guide-banner">
+      <div class="howie-mini">
+        <img src="img/howie.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3069/3069172.png'" alt="Howie">
+      </div>
+      <div class="howie-bubble-text">
+        <strong>¡Zona de Minijuegos de Howie!</strong>
+        Divertite en familia mientras esperás la próxima actividad.
+      </div>
+    </div>
+
+    <div class="contenedor">
+      <div id="menu-minijuegos">
+        <div class="game-card-menu" onclick="abrirMinijuego('memotest')">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="font-size:32px;">🧠</span>
+            <div>
+              <strong style="font-size:15px; color:var(--hj-blue); display:block;">Memotest de Howie</strong>
+              <small style="color:var(--text-muted);">Encontrá las parejas de aventuras del hotel</small>
+            </div>
+          </div>
+          <span class="crono-flecha">›</span>
+        </div>
+
+        <div class="game-card-menu" onclick="abrirMinijuego('trivia')">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="font-size:32px;">🦉</span>
+            <div>
+              <strong style="font-size:15px; color:var(--hj-blue); display:block;">Trivia Carlos Paz & Howie</strong>
+              <small style="color:var(--text-muted);">¿Cuánto sabés de las sierras y el hotel?</small>
+            </div>
+          </div>
+          <span class="crono-flecha">›</span>
+        </div>
+
+        <div class="game-card-menu" onclick="abrirMinijuego('atrapa')">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="font-size:32px;">⚡</span>
+            <div>
+              <strong style="font-size:15px; color:var(--hj-blue); display:block;">¡Atrapá a Howie!</strong>
+              <small style="color:var(--text-muted);">Tocá a Howie antes de que se esconda</small>
+            </div>
+          </div>
+          <span class="crono-flecha">›</span>
+        </div>
+      </div>
+
+      <div id="area-minijuego-activo" class="oculto" style="background:#fff; border-radius:24px; padding:16px; border:1.5px solid #E2E8F0;"></div>
+    </div>
+  </div>
+
+  <!-- ================= SECCIÓN 6: PANEL STAFF ================= -->
   <div id="sec-staff" class="seccion">
     <div class="contenedor">
       <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0;">
-        <h3 style="color:var(--hj-blue);">🔒 Panel Equipo Recreación</h3>
-        <button class="btn btn-outline btn-sm" onclick="cerrarStaff()">Salir Staff</button>
+        <h3 style="color:var(--hj-blue);">🔒 Gestión Staff (<span id="nombre-staff-activo">Equipo</span>)</h3>
       </div>
 
       <div class="staff-tabs">
-        <button class="staff-tab activo" onclick="cambiarTabStaff('inscriptos', this)">📋 Anotados</button>
-        <button class="staff-tab" onclick="cambiarTabStaff('editar-crono', this)">📅 Actividades</button>
+        <button class="staff-tab activo" onclick="cambiarTabStaff('actividades', this)">📅 Actividades</button>
+        <button class="staff-tab" onclick="cambiarTabStaff('alertas', this)">⚠️ Alertas</button>
+        <button class="staff-tab" onclick="cambiarTabStaff('anotados', this)">📋 Anotados</button>
+        <button class="staff-tab" onclick="cambiarTabStaff('fotos-staff', this)">📸 Fotos</button>
         <button class="staff-tab" onclick="cambiarTabStaff('premios-staff', this)">🎰 Premios</button>
-        <button class="staff-tab" onclick="cambiarTabStaff('alertas-fotos', this)">📸 Fotos & Alertas</button>
       </div>
 
-      <!-- SUBTAB A: INSCRIPTOS -->
-      <div id="staff-inscriptos">
+      <!-- PESTAÑA 1: ACTIVIDADES -->
+      <div id="staff-actividades">
+        <button class="btn btn-primary" style="margin-bottom:14px;" onclick="abrirFormActividad()">+ Nueva Actividad / Evento Especial</button>
+        <div id="lista-crono-staff"></div>
+      </div>
+
+      <!-- PESTAÑA 2: ALERTAS -->
+      <div id="staff-alertas" class="oculto">
+        <div style="background:#fff; padding:16px; border-radius:18px; border:1.5px solid #E2E8F0;">
+          <h4 style="color:var(--danger); margin-bottom:8px;">⚠️ Alerta Emergente Central</h4>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Cuando está visible, salta en el centro de la pantalla al abrir la app.</p>
+          <div class="input-group">
+            <label>Estado de la alerta</label>
+            <select id="st-alerta-activa">
+              <option value="NO">Oculta (Todo normal)</option>
+              <option value="SI">Visible (Salta al abrir la app)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Mensaje de alerta</label>
+            <input type="text" id="st-alerta-msg" placeholder="Ej: Por lluvia, Aquagym pasa al salón cerrado.">
+          </div>
+          <button class="btn btn-blue btn-sm" onclick="guardarAlertaStaff()">Guardar Alerta</button>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: ANOTADOS -->
+      <div id="staff-anotados" class="oculto">
         <div class="input-group">
           <label>Filtrar por Actividad:</label>
           <select id="filtro-act-staff" onchange="renderInscriptosStaff()"></select>
@@ -865,42 +1111,14 @@
         <div id="lista-inscriptos-staff"></div>
       </div>
 
-      <!-- SUBTAB B: CRONOGRAMA -->
-      <div id="staff-editar-crono" class="oculto">
-        <button class="btn btn-primary" style="margin-bottom:14px;" onclick="abrirFormActividad()">+ Nueva Actividad / Evento Especial</button>
-        <div id="lista-crono-staff"></div>
-      </div>
-
-      <!-- SUBTAB C: PREMIOS CANJEADOS -->
-      <div id="staff-premios-staff" class="oculto">
-        <h4 style="color:var(--hj-blue); margin-bottom:10px;">🎰 Cupones ganados en el Tragamonedas</h4>
-        <div id="lista-premios-staff"></div>
-      </div>
-
-      <!-- SUBTAB D: ALERTAS Y CREACIÓN / EDICIÓN / BORRADO DE ÁLBUMES DE FOTOS -->
-      <div id="staff-alertas-fotos" class="oculto">
-        <div style="background:#fff; padding:16px; border-radius:18px; margin-bottom:16px; border:1.5px solid #E2E8F0;">
-          <h4 style="color:var(--danger); margin-bottom:8px;">⚠️ Alerta Emergente Central</h4>
-          <div class="input-group">
-            <label>Estado de la alerta</label>
-            <select id="st-alerta-activa">
-              <option value="NO">Oculta (Todo normal)</option>
-              <option value="SI">Visible (Salta al abrir la app)</option>
-            </select>
-          </div>
-          <div class="input-group">
-            <label>Mensaje de alerta</label>
-            <input type="text" id="st-alerta-msg" placeholder="Ej: Por lluvia, Aquagym pasa al salón cerrado.">
-          </div>
-          <button class="btn btn-blue btn-sm" onclick="guardarAlertaStaff()">Guardar Alerta</button>
-        </div>
-
+      <!-- PESTAÑA 4: FOTOS -->
+      <div id="staff-fotos-staff" class="oculto">
         <div style="background:#fff; padding:16px; border-radius:18px; margin-bottom:16px; border:1.5px solid #E2E8F0;">
           <h4 style="color:var(--hj-blue); margin-bottom:6px;">📸 Crear Nuevo Álbum de Fotos / Videos</h4>
-          <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Seleccioná fotos y videos cortos; se suben de a uno verificando cada archivo para que no se pierda ninguno.</p>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Cada álbum nuevo aparece primero en la galería de los huéspedes.</p>
           <div class="input-group">
             <label>Título de la jornada</label>
-            <input type="text" id="st-foto-titulo" placeholder="Ej: Viernes 18/12 - Pileta y Bicis">
+            <input type="text" id="st-foto-titulo" placeholder="Ej: Jueves 24/12 - Pileta y Juegos">
           </div>
           <div class="input-group">
             <label>Archivos (Fotos y/o Videos)</label>
@@ -914,9 +1132,15 @@
         </div>
 
         <div style="background:#fff; padding:16px; border-radius:18px; border:1.5px solid #E2E8F0;">
-          <h4 style="color:var(--hj-blue); margin-bottom:10px;">🗂️ Álbumes Publicados (Editar, agregar o borrar)</h4>
+          <h4 style="color:var(--hj-blue); margin-bottom:10px;">🗂️ Álbumes Publicados (del más nuevo al más viejo)</h4>
           <div id="lista-albumes-staff"></div>
         </div>
+      </div>
+
+      <!-- PESTAÑA 5: PREMIOS -->
+      <div id="staff-premios-staff" class="oculto">
+        <h4 style="color:var(--hj-blue); margin-bottom:10px;">🎰 Cupones ganados en el Tragamonedas</h4>
+        <div id="lista-premios-staff"></div>
       </div>
     </div>
   </div>
@@ -962,7 +1186,7 @@
 
         <div id="mod-accion-paso1" style="margin-bottom:14px;"></div>
 
-        <div id="box-resena-actividad" style="background:linear-gradient(135deg, #FFFBEB 0%, #FFF3E0 100%); border:1.5px solid #FDBA74; border-radius:18px; padding:14px; text-align:center;">
+        <div id="box-resena-actividad" class="oculto" style="background:linear-gradient(135deg, #FFFBEB 0%, #FFF3E0 100%); border:1.5px solid #FDBA74; border-radius:18px; padding:14px; text-align:center;">
           <strong style="font-size:14px; color:#9A3412; display:block; margin-bottom:4px;">⭐ ¿Participaste de esta actividad?</strong>
           <p style="font-size:12px; color:#7C2D12; margin-bottom:10px;">Dejanos tu reseña en Google y ganá <b>+1 Ficha</b> para el Tragamonedas de Howie.</p>
           <button id="btn-dejar-resena" class="btn btn-gold btn-sm" onclick="abrirModalResenaGoogle()">
@@ -1076,8 +1300,8 @@
     </div>
   </div>
 
-  <!-- ================= BARRA NAVEGACIÓN INFERIOR ================= -->
-  <nav class="bottom-nav">
+  <!-- ================= BARRA NAVEGACIÓN INFERIOR HUÉSPED ================= -->
+  <nav id="nav-huesped" class="bottom-nav">
     <button id="nav-btn-cronograma" class="nav-btn activo" onclick="navegar('cronograma', this)">
       <span class="ico">📅</span>Cronograma
     </button>
@@ -1090,23 +1314,34 @@
     <button id="nav-btn-fotos" class="nav-btn" onclick="navegar('fotos', this)">
       <span class="ico">📸</span>Fotos
     </button>
-    <button id="nav-btn-staff" class="nav-btn" onclick="abrirAccesoStaff(this)">
-      <span class="ico">🔒</span>Staff
+    <button id="nav-btn-minijuegos" class="nav-btn" onclick="navegar('minijuegos', this)">
+      <span class="ico">🎮</span>Minijuegos
+    </button>
+  </nav>
+
+  <!-- ================= BARRA NAVEGACIÓN INFERIOR MODO STAFF ================= -->
+  <nav id="nav-staff-bar" class="bottom-nav oculto">
+    <button id="nav-st-cronograma" class="nav-btn" onclick="navegar('cronograma', this)">
+      <span class="ico">📅</span>Cronograma
+    </button>
+    <button id="nav-st-fotos" class="nav-btn" onclick="navegar('fotos', this)">
+      <span class="ico">📸</span>Fotos
+    </button>
+    <button id="nav-st-panel" class="nav-btn activo" onclick="navegar('staff', this)">
+      <span class="ico">⚙️</span>Panel Staff
     </button>
   </nav>
 
   <script>
-    /* =========================================================================
-       CONFIGURACIÓN DE TU GOOGLE APPS SCRIPT, LINK GOOGLE REVIEWS Y PIN STAFF
-       ========================================================================= */
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_Vuzip_D_0G9DBNBDNV0gjSZ8k_H6a_GlMqqtrrslflk0_A0p0trAEKNP-94HoFho5A/exec";
     const GOOGLE_REVIEW_URL = "https://g.page/r/CVwWQYT5zD3mEAE/review";
-    const PIN_STAFF_LOCAL = "2026";
+    const PASS_STAFF_LOGIN = "chomeve";
+    const PIN_APPS_SCRIPT = "2026";
 
     const DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Especial"];
-    let diaSeleccionado = "Lunes";
+    let diaSeleccionado = null;
     let huesped = null;
-    let staffPinActivo = null;
+    let modoStaffActivo = false;
     let seccionActual = "cronograma";
 
     let appData = {
@@ -1125,6 +1360,7 @@
     let avisadosSet = new Set();
     let deferredPromptPWA = null;
     let fotosFiltradasPorSelfie = null;
+    let albumAbiertoActualId = null;
 
     function formatearHora(valor) {
       if (!valor) return "";
@@ -1215,12 +1451,22 @@
           history.pushState({ vista: seccionActual }, "");
           return;
         }
-        if (seccionActual !== "cronograma") {
+        if (seccionActual === "fotos" && (albumAbiertoActualId || fotosFiltradasPorSelfie)) {
+          cerrarVistaInteriorAlbum();
+          history.pushState({ vista: "fotos" }, "");
+          return;
+        }
+        if (seccionActual === "cronograma" && diaSeleccionado) {
+          volverASelectorDias();
+          history.pushState({ vista: "cronograma" }, "");
+          return;
+        }
+        if (!modoStaffActivo && seccionActual !== "cronograma") {
           navegar("cronograma", document.getElementById("nav-btn-cronograma"), true);
           history.pushState({ vista: "cronograma" }, "");
           return;
         }
-        history.pushState({ vista: "cronograma" }, "");
+        history.pushState({ vista: seccionActual }, "");
       });
     }
 
@@ -1230,25 +1476,25 @@
       document.getElementById("modal-editar-album").classList.remove("abierto");
     }
 
-    /* =========================================================================
-       INICIO Y CIERRE DE SESIÓN DEL HUÉSPED
-       ========================================================================= */
     window.onload = () => {
       inicializarPWA();
       inicializarHistorialAtras();
 
-      const hoyIdx = new Date().getDay();
-      const mapaDias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-      diaSeleccionado = mapaDias[hoyIdx] || "Lunes";
+      const staffGuardado = sessionStorage.getItem("hj_staff_sesion");
+      if (staffGuardado) {
+        const stObj = JSON.parse(staffGuardado);
+        activarModoStaff(stObj.nombre);
+        cargarDatos(false);
+        return;
+      }
 
       const guardado = localStorage.getItem("hj_recreacion_huesped");
       if (guardado) {
         huesped = JSON.parse(guardado);
         document.getElementById("login-overlay").style.display = "none";
-        document.getElementById("header-usuario").innerText = `¡Hola, ${huesped.nombre}! (Hab. ${huesped.habitacion})`;
       }
 
-      renderTabsDias();
+      renderGridDiasSemana();
       cargarDatos(false);
     };
 
@@ -1266,13 +1512,70 @@
       localStorage.setItem("hj_recreacion_huesped", JSON.stringify(huesped));
 
       document.getElementById("login-overlay").style.display = "none";
-      document.getElementById("header-usuario").innerText = `¡Hola, ${huesped.nombre}! (Hab. ${huesped.habitacion})`;
+      document.getElementById("howie-welcome-fly").classList.add("visible");
 
       await enviarPost({ action: "login_huesped", ...huesped });
       setTimeout(() => cargarDatos(false), 1200);
     }
 
-    function cerrarSesionHuesped() {
+    function cerrarBienvenidaHowie() {
+      document.getElementById("howie-welcome-fly").classList.remove("visible");
+    }
+
+    async function abrirLoginStaffSutil() {
+      const { value: formValues } = await Swal.fire({
+        title: "Acceso Equipo Recreación",
+        html: `
+          <input id="swal-staff-nombre" class="swal2-input" placeholder="Tu nombre">
+          <input id="swal-staff-pass" type="password" class="swal2-input" placeholder="Contraseña">
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: "Ingresar",
+        confirmButtonColor: "#004A97",
+        cancelButtonText: "Cancelar",
+        preConfirm: () => ({
+          nombre: document.getElementById("swal-staff-nombre").value.trim(),
+          pass: document.getElementById("swal-staff-pass").value.trim()
+        })
+      });
+
+      if (!formValues) return;
+      if (!formValues.nombre) {
+        return Swal.fire("Falta tu nombre", "Ingresá tu nombre para registrar el acceso.", "warning");
+      }
+      if (formValues.pass !== PASS_STAFF_LOGIN) {
+        return Swal.fire("Contraseña incorrecta", "Verificá la clave de recreación.", "error");
+      }
+
+      sessionStorage.setItem("hj_staff_sesion", JSON.stringify({ nombre: formValues.nombre }));
+      activarModoStaff(formValues.nombre);
+      renderTodo();
+    }
+
+    function activarModoStaff(nombreStaff) {
+      modoStaffActivo = true;
+      document.getElementById("login-overlay").style.display = "none";
+      document.getElementById("nombre-staff-activo").innerText = nombreStaff;
+      document.getElementById("pill-monedas-header").classList.add("oculto");
+      document.getElementById("nav-huesped").classList.add("oculto");
+      document.getElementById("nav-staff-bar").classList.remove("oculto");
+      renderGridDiasSemana();
+      navegar("staff", document.getElementById("nav-st-panel"), true);
+    }
+
+    function cerrarSesionGlobal() {
+      if (modoStaffActivo) {
+        sessionStorage.removeItem("hj_staff_sesion");
+        modoStaffActivo = false;
+        document.getElementById("pill-monedas-header").classList.remove("oculto");
+        document.getElementById("nav-staff-bar").classList.add("oculto");
+        document.getElementById("nav-huesped").classList.remove("oculto");
+        volverASelectorDias();
+        document.getElementById("login-overlay").style.display = "flex";
+        return;
+      }
+
       Swal.fire({
         title: "¿Cerrar sesión?",
         text: "Vas a volver a la pantalla de inicio para ingresar otros datos o habitación. ¿Deseás continuar?",
@@ -1290,7 +1593,7 @@
           localStorage.removeItem("hj_umbral_facial_ia");
           referenciasPersonaActual = [];
           huesped = null;
-          staffPinActivo = null;
+          volverASelectorDias();
           document.getElementById("log-nombre").value = "";
           document.getElementById("log-hab").value = "";
           document.getElementById("log-wa").value = "";
@@ -1299,9 +1602,6 @@
       });
     }
 
-    /* =========================================================================
-       SINCRONIZACIÓN CON GOOGLE SHEETS
-       ========================================================================= */
     async function cargarDatos(mostrarToast) {
       try {
         const resp = await fetch(SCRIPT_URL);
@@ -1345,7 +1645,7 @@
 
     function renderTodo() {
       const modAlerta = document.getElementById("modal-alerta-central");
-      if (appData.alerta && appData.alerta.Activa === "SI" && appData.alerta.Mensaje) {
+      if (!modoStaffActivo && appData.alerta && appData.alerta.Activa === "SI" && appData.alerta.Mensaje) {
         const alertaCerradaPrevia = sessionStorage.getItem("hj_alerta_vista");
         if (alertaCerradaPrevia !== appData.alerta.Mensaje) {
           document.getElementById("texto-alerta-central").innerText = appData.alerta.Mensaje;
@@ -1359,11 +1659,13 @@
       document.getElementById("contador-fichas-header").innerText = infoH.fichas;
       document.getElementById("fichas-texto-banner").innerText = `${infoH.fichas} ficha(s)`;
 
-      renderCronograma();
+      renderGridDiasSemana();
+      if (diaSeleccionado) renderCronogramaDia();
       renderMisReservas();
       renderPremiosHuesped();
+      renderSelectorAlbumesIA();
       renderFotos();
-      if (staffPinActivo) renderStaffPanel();
+      if (modoStaffActivo) renderStaffPanel();
     }
 
     function cerrarAlertaCentral() {
@@ -1373,35 +1675,55 @@
       }
     }
 
-    /* =========================================================================
-       NAVEGACIÓN Y CRONOGRAMA
-       ========================================================================= */
     function navegar(secId, btn, desdePopstate = false) {
       seccionActual = secId;
       document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
       document.getElementById("sec-" + secId).classList.add("activa");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("activo"));
+
+      const navCont = modoStaffActivo ? document.getElementById("nav-staff-bar") : document.getElementById("nav-huesped");
+      navCont.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("activo"));
       if (btn) btn.classList.add("activo");
+
       if (!desdePopstate) history.pushState({ vista: secId }, "");
       window.scrollTo(0, 0);
     }
 
-    function renderTabsDias() {
-      const cont = document.getElementById("tabs-dias");
-      cont.innerHTML = DIAS_SEMANA.map(d => `
-        <button class="dia-pill ${d === diaSeleccionado ? 'activo' : ''}" onclick="seleccionarDia('${d}')">${d}</button>
-      `).join("");
+    function renderGridDiasSemana() {
+      const grid = document.getElementById("grid-dias-semana");
+      const mapaDias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+      const diaHoy = mapaDias[new Date().getDay()];
+
+      grid.innerHTML = DIAS_SEMANA.map(d => {
+        const cant = (appData.cronograma || []).filter(a => a.Dia === d).length;
+        const esHoy = d === diaHoy;
+        return `
+          <button class="dia-btn-card ${esHoy ? 'hoy' : ''}" onclick="abrirActividadesDeDia('${d}')">
+            <span>${d} ${esHoy ? '⭐' : ''}</span>
+            <span class="sub">${esHoy ? 'Hoy • ' : ''}${cant} actividad(es)</span>
+          </button>
+        `;
+      }).join("");
     }
 
-    function seleccionarDia(dia) {
+    function abrirActividadesDeDia(dia) {
       diaSeleccionado = dia;
-      renderTabsDias();
-      renderCronograma();
+      document.getElementById("vista-selector-dias").classList.add("oculto");
+      document.getElementById("vista-actividades-dia").classList.remove("oculto");
+      document.getElementById("titulo-dia-elegido").innerText = `¡Elegí tu aventura del ${dia}!`;
+      history.pushState({ vista: "cronograma", dia }, "");
+      renderCronogramaDia();
+      window.scrollTo(0, 0);
     }
 
-    function renderCronograma() {
+    function volverASelectorDias() {
+      diaSeleccionado = null;
+      document.getElementById("vista-actividades-dia").classList.add("oculto");
+      document.getElementById("vista-selector-dias").classList.remove("oculto");
+    }
+
+    function renderCronogramaDia() {
       const cont = document.getElementById("lista-actividades");
-      const lista = appData.cronograma
+      const lista = (appData.cronograma || [])
         .filter(a => a.Dia === diaSeleccionado)
         .sort((a, b) => formatearHora(a.Hora).localeCompare(formatearHora(b.Hora)));
 
@@ -1409,7 +1731,7 @@
         cont.innerHTML = `<div style="text-align:center; padding:40px 20px; color:var(--text-muted);">
           <p style="font-size:36px; margin-bottom:8px;">🦉</p>
           <strong>No hay actividades cargadas para ${diaSeleccionado}</strong>
-          <p style="font-size:12px; margin-top:4px;">Revisá otro día de la semana o la pestaña "Especial".</p>
+          <p style="font-size:12px; margin-top:4px;">Volvé atrás para elegir otro día de la semana.</p>
         </div>`;
         return;
       }
@@ -1425,9 +1747,35 @@
       `).join("");
     }
 
-    /* =========================================================================
-       MODAL DETALLE (INFO + INSCRIPCIÓN + RESEÑA EN GOOGLE)
-       ========================================================================= */
+    function puedeDejarResenaAhora(act) {
+      if (!huesped || modoStaffActivo) return false;
+      if (act.Estado === "Suspendida") return false;
+
+      const mapaDias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+      const ahora = new Date();
+      const hoyNombre = mapaDias[ahora.getDay()];
+      if (act.Dia !== hoyNombre && act.Dia !== "Especial") return false;
+
+      const horaStr = formatearHora(act.Hora);
+      if (horaStr && horaStr.includes(":")) {
+        const [hh, mm] = horaStr.split(":").map(Number);
+        const inicioAct = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), hh, mm, 0);
+        if (ahora < inicioAct) return false;
+      }
+
+      if (act.TipoCupo !== "libre") {
+        const telLimpio = String(huesped.whatsapp).replace(/\D/g, "");
+        const estaInscripto = (appData.reservas || []).some(r =>
+          r.ID_Actividad === act.ID &&
+          r.EstadoReserva === "Confirmada" &&
+          String(r.WhatsApp).replace(/\D/g, "") === telLimpio
+        );
+        if (!estaInscripto) return false;
+      }
+
+      return true;
+    }
+
     function abrirDetalleActividad(idAct) {
       const act = appData.cronograma.find(a => a.ID === idAct);
       if (!act) return;
@@ -1471,17 +1819,23 @@
         `;
       }
 
-      const infoH = obtenerDatosHuespedNube();
-      const claveAct = `${act.ID}_${act.Dia}`;
-      const btnResena = document.getElementById("btn-dejar-resena");
-      if (infoH.resenas.includes(claveAct)) {
-        btnResena.disabled = true;
-        btnResena.innerText = "✔ Ya sumaste tu ficha en esta actividad";
-        btnResena.style.opacity = "0.65";
+      const boxResena = document.getElementById("box-resena-actividad");
+      if (puedeDejarResenaAhora(act)) {
+        boxResena.classList.remove("oculto");
+        const infoH = obtenerDatosHuespedNube();
+        const claveAct = `${act.ID}_${act.Dia}`;
+        const btnResena = document.getElementById("btn-dejar-resena");
+        if (infoH.resenas.includes(claveAct)) {
+          btnResena.disabled = true;
+          btnResena.innerText = "✔ Ya sumaste tu ficha en esta actividad";
+          btnResena.style.opacity = "0.65";
+        } else {
+          btnResena.disabled = false;
+          btnResena.innerText = "⭐ Dejar Reseña (+1 Ficha)";
+          btnResena.style.opacity = "1";
+        }
       } else {
-        btnResena.disabled = false;
-        btnResena.innerText = "⭐ Dejar Reseña (+1 Ficha)";
-        btnResena.style.opacity = "1";
+        boxResena.classList.add("oculto");
       }
 
       history.pushState({ modal: true }, "");
@@ -1492,30 +1846,25 @@
       const act = actividadActualModal;
       if (!act || !huesped) return;
 
-      const { value: formValues } = await Swal.fire({
+      const { value: comentarioTexto } = await Swal.fire({
         title: `¿Qué te pareció ${act.Titulo}?`,
         html: `
-          <p style="font-size:13px; color:#64748B; margin-bottom:10px;">Tu opinión nos ayuda a mejorar y te suma <b>+1 Ficha</b> para el Tragamonedas de Howie 🦉</p>
-          <select id="swal-estrellas" class="swal2-input" style="font-size:15px;">
-            <option value="5">⭐⭐⭐⭐⭐ ¡Excelente! (5 estrellas)</option>
-            <option value="4">⭐⭐⭐⭐ Muy buena (4 estrellas)</option>
-            <option value="3">⭐⭐⭐ Buena (3 estrellas)</option>
-            <option value="2">⭐⭐ Regular (2 estrellas)</option>
-          </select>
-          <textarea id="swal-comentario" class="swal2-textarea" placeholder="Contanos qué fue lo que más disfrutaste..."></textarea>
+          <p style="font-size:12px; color:#64748B; margin-bottom:8px;">
+            Se copiará automáticamente con el encabezado:<br>
+            <b>"Participé en ${act.Titulo}..."</b><br>
+            para que lo pegues en Google y sumes <b>+1 Ficha</b> 🦉
+          </p>
+          <textarea id="swal-comentario" class="swal2-textarea" placeholder="Escribí acá tu comentario sobre la actividad..."></textarea>
         `,
         focusConfirm: false,
         showCancelButton: true,
-        confirmButtonText: "Publicar en Google y Sumar Ficha",
+        confirmButtonText: "Copiar y Abrir Google (+1 Ficha)",
         confirmButtonColor: "#F57C00",
         cancelButtonText: "Cancelar",
-        preConfirm: () => ({
-          estrellas: document.getElementById("swal-estrellas").value,
-          comentario: document.getElementById("swal-comentario").value.trim()
-        })
+        preConfirm: () => document.getElementById("swal-comentario").value.trim()
       });
 
-      if (!formValues) return;
+      if (comentarioTexto === undefined) return;
 
       const claveAct = `${act.ID}_${act.Dia}`;
       const fichasPrev = Number(localStorage.getItem("hj_fichas_local") || 0);
@@ -1526,9 +1875,11 @@
         localStorage.setItem("hj_resenas_local", JSON.stringify(resenasPrev));
       }
 
-      if (formValues.comentario) {
-        try { await navigator.clipboard.writeText(formValues.comentario); } catch (e) {}
-      }
+      const textoConContexto = comentarioTexto
+        ? `Participé en "${act.Titulo}" con Recreación Howie: ${comentarioTexto}`
+        : `¡Excelente experiencia participando en "${act.Titulo}" con Recreación Howie!`;
+
+      try { await navigator.clipboard.writeText(textoConContexto); } catch (e) {}
 
       await enviarPost({
         action: "sumar_ficha_resena",
@@ -1547,8 +1898,8 @@
         icon: "success",
         title: "¡+1 Ficha Acreditada! 🪙",
         text: infoH.fichas >= 3
-          ? "¡Ya tenés 3 fichas! Entrá a la pestaña Premios para girar el Tragamonedas de Howie."
-          : `Ya tenés ${infoH.fichas} de 3 fichas para girar el Tragamonedas de Premios.`,
+          ? "¡Ya tenés 3 fichas! Entrá a Premios para girar el Tragamonedas de Howie."
+          : `Ya tenés ${infoH.fichas} de 3 fichas. Recordá pegar el texto ya copiado en Google.`,
         confirmButtonColor: "#004A97"
       });
     }
@@ -1612,7 +1963,7 @@
           <div class="persona-dni-box">
             <strong style="font-size:12px; color:var(--hj-blue);">Integrante #${i}</strong>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
-              <input type="text" class="dni-nombre" placeholder="Nombre" value="${i === 1 ? huesped.nombre : ''}">
+              <input type="text" class="dni-nombre" placeholder="Nombre" value="${i === 1 && huesped ? huesped.nombre : ''}">
               <input type="text" class="dni-apellido" placeholder="Apellido">
             </div>
             <input type="text" class="dni-doc" placeholder="N° de DNI" style="margin-top:6px;">
@@ -1624,6 +1975,8 @@
 
     async function confirmarInscripcion() {
       const act = actividadActualModal;
+      if (!huesped) return Swal.fire("Ingresá tus datos", "Iniciá sesión como huésped para anotarte.", "warning");
+
       let cantidadTotal = 0;
       let detalleItems = {};
       let nominaDNI = [];
@@ -1695,15 +2048,12 @@
       }
     }
 
-    /* =========================================================================
-       MIS RESERVAS
-       ========================================================================= */
     function renderMisReservas() {
       const cont = document.getElementById("lista-mis-reservas");
       if (!huesped) return;
       const telLimpio = String(huesped.whatsapp).replace(/\D/g, "");
 
-      const mias = appData.reservas.filter(r =>
+      const mias = (appData.reservas || []).filter(r =>
         r.EstadoReserva === "Confirmada" &&
         String(r.WhatsApp).replace(/\D/g, "") === telLimpio
       );
@@ -1714,7 +2064,7 @@
       }
 
       cont.innerHTML = mias.map(r => {
-        const actObj = appData.cronograma.find(a => a.ID === r.ID_Actividad);
+        const actObj = (appData.cronograma || []).find(a => a.ID === r.ID_Actividad);
         let detalleTexto = `${r.CantidadTotal} lugar(es)`;
         try {
           const det = JSON.parse(r.DetalleItems || "{}");
@@ -1724,6 +2074,11 @@
 
         const btnPago = (r.EstadoPago === "Pendiente de pago" && actObj && actObj.LinkPago)
           ? `<a href="${actObj.LinkPago}" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none;">💳 Pagar</a>`
+          : "";
+
+        const habilitadaResena = actObj && puedeDejarResenaAhora(actObj);
+        const btnResena = habilitadaResena
+          ? `<button class="btn btn-gold btn-sm" onclick="abrirDetalleActividad('${r.ID_Actividad}')">⭐ Reseña (+1 Ficha)</button>`
           : "";
 
         return `
@@ -1736,7 +2091,7 @@
             <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Detalle: <strong>${detalleTexto}</strong></p>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               ${btnPago}
-              <button class="btn btn-gold btn-sm" onclick="abrirDetalleActividad('${r.ID_Actividad}')">⭐ Reseña (+1 Ficha)</button>
+              ${btnResena}
               <button class="btn btn-danger btn-sm" onclick="cancelarReserva('${r.ID_Reserva}')">Cancelar</button>
             </div>
           </div>
@@ -1761,9 +2116,6 @@
       Swal.fire("Cupo liberado", "La reserva fue cancelada correctamente.", "success");
     }
 
-    /* =========================================================================
-       TRAGAMONEDAS DIGITAL DE HOWIE
-       ========================================================================= */
     const PREMIOS_SLOT = [
       { nombre: "Sticker Oficial de Howie", icono: "🦉", peso: 40 },
       { nombre: "Trago de Cortesía en el Bar", icono: "🍹", peso: 20 },
@@ -1771,6 +2123,24 @@
       { nombre: "Sesión de Sillón Masajeador", icono: "💆", peso: 15 },
       { nombre: "Merienda Clásica para Compartir", icono: "🥐", peso: 5 }
     ];
+
+    async function simularFichaResenaPrueba() {
+      if (!huesped) return Swal.fire("Iniciá sesión primero", "Ingresá como huésped para probar el tragamonedas.", "info");
+      const clavePrueba = "PRUEBA_" + Date.now();
+      const fichasPrev = Number(localStorage.getItem("hj_fichas_local") || 0);
+      localStorage.setItem("hj_fichas_local", String(fichasPrev + 1));
+
+      Swal.fire({ title: "Sumando ficha de prueba...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      await enviarPost({
+        action: "sumar_ficha_resena",
+        nombre: huesped.nombre,
+        habitacion: huesped.habitacion,
+        whatsapp: huesped.whatsapp,
+        claveActividad: clavePrueba
+      });
+      await cargarDatos(false);
+      Swal.fire({ toast: true, position: "top-end", icon: "success", title: "+1 Ficha simulada", showConfirmButton: false, timer: 1400 });
+    }
 
     function sortearPremioPonderado() {
       const totalPeso = PREMIOS_SLOT.reduce((acc, p) => acc + p.peso, 0);
@@ -1869,9 +2239,6 @@
       `).join("");
     }
 
-    /* =========================================================================
-       FOTOS Y VIDEOS + BUSCADOR POR SELFIE MULTI-FAMILIA Y AUTO-CALIBRADO
-       ========================================================================= */
     function obtenerUmbralFacialLocal() {
       const guardado = Number(localStorage.getItem("hj_umbral_facial_ia"));
       if (guardado && guardado >= 0.54 && guardado <= 0.68) return guardado;
@@ -1885,19 +2252,37 @@
 
     let referenciasPersonaActual = [];
 
+    function renderSelectorAlbumesIA() {
+      const sel = document.getElementById("select-album-ia");
+      const valPrevio = sel.value;
+      const albumesOrdenados = [...(appData.fotos || [])].reverse();
+      sel.innerHTML = `<option value="TODOS">📁 En todos los álbumes publicados</option>` +
+        albumesOrdenados.map(f => `<option value="${f.ID_Foto}">📂 Solo en: ${f.FechaTitulo}</option>`).join("");
+      if (valPrevio && (valPrevio === "TODOS" || albumesOrdenados.some(a => a.ID_Foto === valPrevio))) {
+        sel.value = valPrevio;
+      }
+    }
+
     function renderFotos() {
-      const cont = document.getElementById("lista-fotos");
+      const contLista = document.getElementById("vista-lista-albumes");
+      const contInterior = document.getElementById("vista-interior-album");
+
       if (!appData.fotos || appData.fotos.length === 0) {
-        cont.innerHTML = `<p style="text-align:center; padding:30px; color:var(--text-muted);">Pronto subiremos las fotos y videos del día.</p>`;
+        contLista.classList.remove("oculto");
+        contInterior.classList.add("oculto");
+        contLista.innerHTML = `<p style="text-align:center; padding:30px; color:var(--text-muted);">Pronto subiremos los álbumes de fotos y videos del día.</p>`;
         return;
       }
 
       if (fotosFiltradasPorSelfie) {
+        contLista.classList.add("oculto");
+        contInterior.classList.remove("oculto");
+
         if (fotosFiltradasPorSelfie.length === 0) {
-          cont.innerHTML = `<p style="text-align:center; padding:25px; color:var(--text-muted);">No encontramos coincidencias con esa selfie. Probá con otra foto bien iluminada o mirá el álbum completo.</p>`;
+          contInterior.innerHTML = `<p style="text-align:center; padding:25px; color:var(--text-muted);">No encontramos coincidencias con esa selfie en la selección elegida. Probá buscando en todos los álbumes.</p>`;
           return;
         }
-        cont.innerHTML = `
+        contInterior.innerHTML = `
           <h4 style="color:var(--hj-blue); margin-bottom:4px;">✨ Fotos encontradas (${fotosFiltradasPorSelfie.length}):</h4>
           <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Si se coló una foto donde no está esa persona, tocá <b>✕</b> para ajustar el filtro automáticamente.</p>
           <div class="galeria-grid">
@@ -1913,9 +2298,18 @@
         return;
       }
 
-      cont.innerHTML = [...appData.fotos].reverse().map(f => {
+      if (albumAbiertoActualId) {
+        const album = appData.fotos.find(f => f.ID_Foto === albumAbiertoActualId);
+        if (!album) {
+          albumAbiertoActualId = null;
+          renderFotos();
+          return;
+        }
+        contLista.classList.add("oculto");
+        contInterior.classList.remove("oculto");
+
         let mediaArr = [];
-        try { mediaArr = JSON.parse(f.MediaJSON || "[]"); } catch (e) {}
+        try { mediaArr = JSON.parse(album.MediaJSON || "[]"); } catch (e) {}
 
         const gridHtml = mediaArr.length > 0
           ? `<div class="galeria-grid">
@@ -1931,29 +2325,72 @@
                   </div>`
               ).join("")}
             </div>`
+          : `<p style="text-align:center; padding:20px; color:var(--text-muted);">Este álbum todavía no tiene archivos subidos.</p>`;
+
+        const btnDrive = album.LinkDrive
+          ? `<a href="${album.LinkDrive}" target="_blank" class="btn btn-blue btn-sm" style="text-decoration:none; margin-top:12px;">Abrir Carpeta Google Drive ↗</a>`
           : "";
 
-        const btnDrive = f.LinkDrive
-          ? `<a href="${f.LinkDrive}" target="_blank" class="btn btn-blue btn-sm" style="text-decoration:none; margin-top:10px;">Abrir Carpeta Google Drive ↗</a>`
-          : "";
-
-        return `
+        contInterior.innerHTML = `
+          <button class="btn btn-outline btn-sm" style="margin-bottom:10px;" onclick="cerrarVistaInteriorAlbum()">⬅ Volver a los álbumes</button>
           <div class="act-card" style="border-left-color: var(--hj-orange);">
-            <div class="act-titulo">📁 ${f.FechaTitulo}</div>
-            <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">${f.Descripcion}</p>
+            <div class="act-titulo">📁 ${album.FechaTitulo}</div>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">${mediaArr.length} recuerdo(s)</p>
             ${gridHtml}
             ${btnDrive}
+          </div>
+        `;
+        return;
+      }
+
+      contInterior.classList.add("oculto");
+      contLista.classList.remove("oculto");
+
+      const albumesNuevosPrimero = [...appData.fotos].reverse();
+      contLista.innerHTML = albumesNuevosPrimero.map((f, idx) => {
+        let cantMedia = 0;
+        try { cantMedia = JSON.parse(f.MediaJSON || "[]").length; } catch (e) {}
+        return `
+          <div class="album-folder-card" onclick="abrirAlbumHuesped('${f.ID_Foto}')">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:30px;">📁</span>
+              <div>
+                <strong style="font-size:15px; color:var(--hj-blue); display:block;">${f.FechaTitulo}</strong>
+                <small style="font-size:12px; color:var(--text-muted);">
+                  ${idx === 0 ? '✨ Más reciente • ' : ''}${cantMedia} archivo(s)
+                </small>
+              </div>
+            </div>
+            <span class="crono-flecha">›</span>
           </div>
         `;
       }).join("");
     }
 
+    function abrirAlbumHuesped(idFoto) {
+      albumAbiertoActualId = idFoto;
+      document.getElementById("select-album-ia").value = idFoto;
+      history.pushState({ vista: "fotos", album: idFoto }, "");
+      renderFotos();
+      window.scrollTo(0, 0);
+    }
+
+    function cerrarVistaInteriorAlbum() {
+      albumAbiertoActualId = null;
+      fotosFiltradasPorSelfie = null;
+      document.getElementById("btn-reset-selfie").classList.add("oculto");
+      document.getElementById("estado-ia-facial").innerText = "";
+      renderFotos();
+    }
+
     async function buscarPorSelfieIA(input) {
       if (!input.files || !input.files[0]) return;
       const estadoTxt = document.getElementById("estado-ia-facial");
+      const filtroAlbum = document.getElementById("select-album-ia").value;
 
       let todasLasFotos = [];
       (appData.fotos || []).forEach(f => {
+        if (filtroAlbum !== "TODOS" && f.ID_Foto !== filtroAlbum) return;
         try {
           const arr = JSON.parse(f.MediaJSON || "[]");
           arr.forEach(m => { if (m.tipo === "foto") todasLasFotos.push(m); });
@@ -1961,7 +2398,7 @@
       });
 
       if (todasLasFotos.length === 0) {
-        return Swal.fire("Sin fotos cargadas para IA", "Todavía no hay fotos subidas en la galería directa de hoy.", "info");
+        return Swal.fire("Sin fotos en esta selección", "No hay fotos disponibles para analizar en el álbum seleccionado.", "info");
       }
 
       estadoTxt.innerText = "⏳ Analizando selfie...";
@@ -1988,7 +2425,6 @@
         selfieDets.sort((a, b) => (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height));
         const rostroSelfie = selfieDets[0].descriptor;
 
-        // Detecta automáticamente si es la misma persona o otro integrante de la familia
         let esMismaPersona = false;
         if (referenciasPersonaActual.length > 0) {
           const matcherPrevio = new faceapi.FaceMatcher(
@@ -2076,46 +2512,129 @@
 
     function limpiarFiltroSelfie() {
       fotosFiltradasPorSelfie = null;
+      albumAbiertoActualId = null;
       document.getElementById("btn-reset-selfie").classList.add("oculto");
       document.getElementById("estado-ia-facial").innerText = "";
       renderFotos();
     }
 
-    /* =========================================================================
-       PANEL STAFF (ÁLBUMES: CREAR, EDITAR, AGREGAR FOTOS, BORRAR FOTOS Y BORRAR ÁLBUM)
-       ========================================================================= */
-    async function abrirAccesoStaff(btn) {
-      if (staffPinActivo) {
-        navegar("staff", btn);
-        renderStaffPanel();
-        return;
-      }
-      const { value: pin } = await Swal.fire({
-        title: "Acceso Equipo Recreación",
-        input: "password",
-        inputPlaceholder: "Ingresá el PIN de Staff",
-        showCancelButton: true,
-        confirmButtonText: "Ingresar"
-      });
-      if (!pin) return;
-      if (pin === PIN_STAFF_LOCAL) {
-        staffPinActivo = pin;
-        navegar("staff", btn);
-        renderStaffPanel();
-      } else {
-        Swal.fire("PIN incorrecto", "No tenés permisos de Staff.", "error");
+    function abrirMinijuego(tipo) {
+      document.getElementById("menu-minijuegos").classList.add("oculto");
+      const area = document.getElementById("area-minijuego-activo");
+      area.classList.remove("oculto");
+
+      if (tipo === "memotest") {
+        const iconos = ["🦉", "🏊", "🚴", "🎨", "⚽", "🎸"];
+        const cartas = [...iconos, ...iconos].sort(() => Math.random() - 0.5);
+        let seleccionadas = [];
+        let parejas = 0;
+
+        area.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong style="color:var(--hj-blue);">🧠 Memotest de Howie</strong>
+            <button class="btn btn-outline btn-sm" onclick="volverMenuMinijuegos()">Salir</button>
+          </div>
+          <div id="grid-memotest" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;">
+            ${cartas.map((c, i) => `
+              <button id="card-memo-${i}" style="height:66px; font-size:28px; border-radius:14px; border:2px solid #CBD5E1; background:#EBF4FF; cursor:pointer;" data-ico="${c}">❓</button>
+            `).join("")}
+          </div>
+        `;
+
+        cartas.forEach((c, i) => {
+          const btn = document.getElementById(`card-memo-${i}`);
+          btn.onclick = () => {
+            if (btn.innerText !== "❓" || seleccionadas.length >= 2) return;
+            btn.innerText = c;
+            btn.style.background = "#FFFFFF";
+            seleccionadas.push(btn);
+
+            if (seleccionadas.length === 2) {
+              const [b1, b2] = seleccionadas;
+              if (b1.dataset.ico === b2.dataset.ico) {
+                parejas++;
+                seleccionadas = [];
+                if (parejas === iconos.length) {
+                  setTimeout(() => Swal.fire("¡Ganaste! 🦉", "¡Completaste el Memotest de Howie!", "success"), 300);
+                }
+              } else {
+                setTimeout(() => {
+                  b1.innerText = "❓"; b1.style.background = "#EBF4FF";
+                  b2.innerText = "❓"; b2.style.background = "#EBF4FF";
+                  seleccionadas = [];
+                }, 650);
+              }
+            }
+          };
+        });
+      } else if (tipo === "trivia") {
+        const preguntas = [
+          { q: "¿Qué animal es nuestra mascota Howie?", opts: ["Un búho explorador", "Un zorro", "Un cóndor"], ok: 0 },
+          { q: "¿Cuál es el paseo más famoso con vista panorámica en Villa Carlos Paz?", opts: ["Cerro de la Cruz", "Cerro Aconcagua", "Quebrada del Condorito"], ok: 0 },
+          { q: "¿Cuántas fichas necesitás para girar el Tragamonedas de Howie?", opts: ["2 fichas", "3 fichas", "5 fichas"], ok: 1 }
+        ];
+        let idx = 0, puntos = 0;
+
+        const renderPregunta = () => {
+          if (idx >= preguntas.length) {
+            area.innerHTML = `
+              <div style="text-align:center; padding:16px;">
+                <h3 style="color:var(--hj-blue); margin-bottom:8px;">🦉 ¡Trivia Completada!</h3>
+                <p style="font-size:15px; margin-bottom:14px;">Acertaste <b>${puntos} de ${preguntas.length}</b> preguntas.</p>
+                <button class="btn btn-primary btn-sm" onclick="volverMenuMinijuegos()">Volver a Minijuegos</button>
+              </div>
+            `;
+            return;
+          }
+          const p = preguntas[idx];
+          area.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <strong style="color:var(--hj-blue);">Pregunta ${idx + 1}/${preguntas.length}</strong>
+              <button class="btn btn-outline btn-sm" onclick="volverMenuMinijuegos()">Salir</button>
+            </div>
+            <p style="font-size:15px; font-weight:800; margin-bottom:12px;">${p.q}</p>
+            ${p.opts.map((op, i) => `
+              <button class="btn btn-outline" style="margin-bottom:8px; justify-content:flex-start;" onclick="responderTrivia(${i === p.ok})">${op}</button>
+            `).join("")}
+          `;
+        };
+
+        window.responderTrivia = (acierto) => {
+          if (acierto) puntos++;
+          idx++;
+          renderPregunta();
+        };
+        renderPregunta();
+      } else if (tipo === "atrapa") {
+        let pts = 0;
+        area.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="color:var(--hj-blue);">⚡ Puntos: <span id="pts-atrapa">0</span></strong>
+            <button class="btn btn-outline btn-sm" onclick="volverMenuMinijuegos()">Salir</button>
+          </div>
+          <div id="tablero-atrapa" style="position:relative; height:240px; background:#EBF4FF; border-radius:18px; overflow:hidden;">
+            <button id="btn-howie-target" style="position:absolute; top:80px; left:110px; font-size:38px; background:none; border:none; cursor:pointer;">🦉</button>
+          </div>
+        `;
+        const target = document.getElementById("btn-howie-target");
+        target.onclick = () => {
+          pts++;
+          document.getElementById("pts-atrapa").innerText = pts;
+          target.style.top = Math.floor(Math.random() * 180) + "px";
+          target.style.left = Math.floor(Math.random() * 220) + "px";
+        };
       }
     }
 
-    function cerrarStaff() {
-      staffPinActivo = null;
-      navegar("cronograma", document.getElementById("nav-btn-cronograma"));
+    function volverMenuMinijuegos() {
+      document.getElementById("area-minijuego-activo").classList.add("oculto");
+      document.getElementById("menu-minijuegos").classList.remove("oculto");
     }
 
     function cambiarTabStaff(tab, btn) {
       document.querySelectorAll(".staff-tab").forEach(b => b.classList.remove("activo"));
       btn.classList.add("activo");
-      ["inscriptos", "editar-crono", "premios-staff", "alertas-fotos"].forEach(t => {
+      ["actividades", "alertas", "anotados", "fotos-staff", "premios-staff"].forEach(t => {
         document.getElementById("staff-" + t).classList.add("oculto");
       });
       document.getElementById("staff-" + tab).classList.remove("oculto");
@@ -2124,7 +2643,7 @@
     function renderStaffPanel() {
       const sel = document.getElementById("filtro-act-staff");
       const valPrevio = sel.value;
-      sel.innerHTML = appData.cronograma.map(a =>
+      sel.innerHTML = (appData.cronograma || []).map(a =>
         `<option value="${a.ID}">${a.Dia} ${formatearHora(a.Hora)} - ${a.Titulo}</option>`
       ).join("");
       if (valPrevio) sel.value = valPrevio;
@@ -2218,7 +2737,7 @@
       if (!ok.isConfirmed) return;
 
       Swal.fire({ title: "Quitando archivo...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      const res = await enviarPost({ action: "eliminar_item_foto_staff", pin: staffPinActivo, idFoto, indiceItem });
+      const res = await enviarPost({ action: "eliminar_item_foto_staff", pin: PIN_APPS_SCRIPT, idFoto, indiceItem });
       await cargarDatos(false);
       if (res.status === "ok") {
         Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Archivo quitado", showConfirmButton: false, timer: 1400 });
@@ -2250,7 +2769,7 @@
       if (!ok.isConfirmed) return;
 
       Swal.fire({ title: "Eliminando álbum...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      await enviarPost({ action: "eliminar_foto_staff", pin: staffPinActivo, idFoto });
+      await enviarPost({ action: "eliminar_foto_staff", pin: PIN_APPS_SCRIPT, idFoto });
       await cargarDatos(false);
       Swal.fire("Álbum eliminado", "Ya no aparece en la app.", "success");
     }
@@ -2278,7 +2797,7 @@
 
     async function canjearPremioStaff(codigoCupon) {
       Swal.fire({ title: "Registrando canje...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      await enviarPost({ action: "canjear_premio_staff", pin: staffPinActivo, codigoCupon });
+      await enviarPost({ action: "canjear_premio_staff", pin: PIN_APPS_SCRIPT, codigoCupon });
       await cargarDatos(false);
       Swal.fire("Cupón canjeado", "", "success");
     }
@@ -2322,12 +2841,12 @@
       const linkDrive = document.getElementById("st-foto-link").value.trim();
       const files = document.getElementById("st-archivos-media").files;
 
-      if (!titulo) return Swal.fire("Falta título", "Ingresá el título de la jornada (ej: Viernes 18/12).", "warning");
+      if (!titulo) return Swal.fire("Falta título", "Ingresá el título de la jornada (ej: Jueves 24/12).", "warning");
 
       if (!files || files.length === 0) {
         if (!linkDrive) return Swal.fire("Faltan archivos o link", "Seleccioná fotos/videos o pegá el link de Google Drive.", "warning");
         Swal.fire({ title: "Publicando carpeta...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-        const res = await enviarPost({ action: "agregar_foto", pin: staffPinActivo, fechaTitulo: titulo, descripcion: "Carpeta diaria de recuerdos", linkDrive });
+        const res = await enviarPost({ action: "agregar_foto", pin: PIN_APPS_SCRIPT, fechaTitulo: titulo, descripcion: "Carpeta diaria de recuerdos", linkDrive });
         await cargarDatos(false);
         if (res.status === "ok") {
           document.getElementById("st-foto-titulo").value = "";
@@ -2365,7 +2884,7 @@
 
         const payload = {
           action: "subir_media_drive",
-          pin: staffPinActivo,
+          pin: PIN_APPS_SCRIPT,
           idAlbum,
           fileName: f.name,
           mimeType: esVideo ? f.type : "image/jpeg",
@@ -2392,14 +2911,14 @@
       } else if (subidosOk > 0) {
         Swal.fire("Subida parcial", `Se guardaron ${subidosOk} de ${files.length} archivos. Último aviso: ${ultimoError}`, "warning");
       } else {
-        Swal.fire("No se pudieron guardar las fotos", `Google devolvió: ${ultimoError}. Revisá que la URL del Script sea la última implementación y tenga permisos de Drive.`, "error");
+        Swal.fire("No se pudieron guardar las fotos", `Google devolvió: ${ultimoError}.`, "error");
       }
     }
 
     function renderInscriptosStaff() {
       const idAct = document.getElementById("filtro-act-staff").value;
       const cont = document.getElementById("lista-inscriptos-staff");
-      const lista = appData.reservas.filter(r => r.ID_Actividad === idAct && r.EstadoReserva === "Confirmada");
+      const lista = (appData.reservas || []).filter(r => r.ID_Actividad === idAct && r.EstadoReserva === "Confirmada");
 
       document.getElementById("zona-envio-guiado").classList.add("oculto");
       document.getElementById("chk-seleccionar-todos").checked = true;
@@ -2524,7 +3043,8 @@
         } catch (e) {}
       });
 
-      const textoFinal = lineas.join("\n");
+      const textoFinal = lineas.join("
+");
       navigator.clipboard.writeText(textoFinal);
       Swal.fire({
         title: "Grilla copiada al portapapeles",
@@ -2564,7 +3084,8 @@
         }
       });
 
-      const blob = new Blob(["\uFEFF" + filas.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["﻿" + filas.join("
+")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const nombreArchivo = (act ? `${act.Titulo}_${act.Dia}` : "Anotados_Recreacion").replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]/g, "_");
       const link = document.createElement("a");
@@ -2578,14 +3099,14 @@
 
     async function confirmarPagoStaff(idReserva) {
       Swal.fire({ title: "Confirmando pago...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      await enviarPost({ action: "confirmar_pago", pin: staffPinActivo, idReserva });
+      await enviarPost({ action: "confirmar_pago", pin: PIN_APPS_SCRIPT, idReserva });
       await cargarDatos(false);
       Swal.fire("Pago confirmado", "", "success");
     }
 
     function renderCronoStaff() {
       const cont = document.getElementById("lista-crono-staff");
-      cont.innerHTML = appData.cronograma.map(a => `
+      cont.innerHTML = (appData.cronograma || []).map(a => `
         <div class="act-card">
           <div class="act-top">
             <span class="act-hora">${a.Dia} • ${formatearHora(a.Hora)}</span>
@@ -2678,7 +3199,7 @@
       if (!actividad.Titulo) return Swal.fire("Falta título", "Ingresá el nombre de la actividad.", "warning");
 
       Swal.fire({ title: "Guardando actividad...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      await enviarPost({ action: "guardar_actividad", pin: staffPinActivo, actividad });
+      await enviarPost({ action: "guardar_actividad", pin: PIN_APPS_SCRIPT, actividad });
       cerrarModalConHistorial();
       await cargarDatos(false);
       Swal.fire("Guardado", "", "success");
@@ -2688,7 +3209,7 @@
       const ok = await Swal.fire({ title: "¿Eliminar actividad?", icon: "warning", showCancelButton: true, confirmButtonText: "Eliminar" });
       if (!ok.isConfirmed) return;
       Swal.fire({ title: "Eliminando...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      await enviarPost({ action: "eliminar_actividad", pin: staffPinActivo, idActividad });
+      await enviarPost({ action: "eliminar_actividad", pin: PIN_APPS_SCRIPT, idActividad });
       await cargarDatos(false);
       Swal.close();
     }
@@ -2697,7 +3218,7 @@
       const activa = document.getElementById("st-alerta-activa").value;
       const mensaje = document.getElementById("st-alerta-msg").value.trim();
       Swal.fire({ title: "Actualizando alerta...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      await enviarPost({ action: "guardar_alerta", pin: staffPinActivo, activa, mensaje });
+      await enviarPost({ action: "guardar_alerta", pin: PIN_APPS_SCRIPT, activa, mensaje });
       sessionStorage.removeItem("hj_alerta_vista");
       await cargarDatos(false);
       Swal.fire("Alerta actualizada", "", "success");
