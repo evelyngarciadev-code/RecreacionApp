@@ -792,7 +792,7 @@
     </div>
   </div>
 
-  <!-- ================= SECCIÓN 4: FOTOS Y VIDEOS + IA FACIAL ================= -->
+  <!-- ================= SECCIÓN 4: FOTOS Y VIDEOS + IA FACIAL MULTI-FAMILIA ================= -->
   <div id="sec-fotos" class="seccion">
     <div class="howie-guide-banner">
       <div class="howie-mini">
@@ -800,7 +800,7 @@
       </div>
       <div class="howie-bubble-text">
         <strong>¡Buscate en las fotos del día!</strong>
-        Usá el buscador por selfie con IA o explorá los álbumes completos para descargar tus recuerdos.
+        Subí una selfie de cada integrante de la familia para filtrar sus fotos automáticamente.
       </div>
     </div>
 
@@ -1115,7 +1115,8 @@
       huespedes: [],
       premios: [],
       fotos: [],
-      alerta: { Activa: "NO", Mensaje: "" }
+      alerta: { Activa: "NO", Mensaje: "" },
+      umbralIA: 0.61
     };
 
     let actividadActualModal = null;
@@ -1286,6 +1287,8 @@
           localStorage.removeItem("hj_recreacion_huesped");
           localStorage.removeItem("hj_fichas_local");
           localStorage.removeItem("hj_resenas_local");
+          localStorage.removeItem("hj_umbral_facial_ia");
+          referenciasPersonaActual = [];
           huesped = null;
           staffPinActivo = null;
           document.getElementById("log-nombre").value = "";
@@ -1867,8 +1870,21 @@
     }
 
     /* =========================================================================
-       FOTOS Y VIDEOS + BUSCADOR POR SELFIE CON IA FACIAL CALIBRADA
+       FOTOS Y VIDEOS + BUSCADOR POR SELFIE MULTI-FAMILIA Y AUTO-CALIBRADO
        ========================================================================= */
+    function obtenerUmbralFacialLocal() {
+      const guardado = Number(localStorage.getItem("hj_umbral_facial_ia"));
+      if (guardado && guardado >= 0.54 && guardado <= 0.68) return guardado;
+      return Number(appData.umbralIA) || 0.61;
+    }
+
+    function guardarUmbralFacialLocal(nuevoUmbral) {
+      const acotado = Math.min(0.68, Math.max(0.54, Number(nuevoUmbral.toFixed(3))));
+      localStorage.setItem("hj_umbral_facial_ia", String(acotado));
+    }
+
+    let referenciasPersonaActual = [];
+
     function renderFotos() {
       const cont = document.getElementById("lista-fotos");
       if (!appData.fotos || appData.fotos.length === 0) {
@@ -1878,16 +1894,18 @@
 
       if (fotosFiltradasPorSelfie) {
         if (fotosFiltradasPorSelfie.length === 0) {
-          cont.innerHTML = `<p style="text-align:center; padding:25px; color:var(--text-muted);">No encontramos coincidencias exactas con esa selfie. Probá con otra foto bien iluminada o mirá el álbum completo.</p>`;
+          cont.innerHTML = `<p style="text-align:center; padding:25px; color:var(--text-muted);">No encontramos coincidencias con esa selfie. Probá con otra foto bien iluminada o mirá el álbum completo.</p>`;
           return;
         }
         cont.innerHTML = `
-          <h4 style="color:var(--hj-blue); margin-bottom:8px;">✨ Fotos donde aparecés (${fotosFiltradasPorSelfie.length}):</h4>
+          <h4 style="color:var(--hj-blue); margin-bottom:4px;">✨ Fotos encontradas (${fotosFiltradasPorSelfie.length}):</h4>
+          <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Si se coló una foto donde no está esa persona, tocá <b>✕</b> para ajustar el filtro automáticamente.</p>
           <div class="galeria-grid">
-            ${fotosFiltradasPorSelfie.map(m => `
+            ${fotosFiltradasPorSelfie.map((item, idx) => `
               <div class="media-thumb">
-                <img src="${m.url}" alt="Foto encontrada">
-                <a href="${m.downloadUrl}" target="_blank" class="media-download-btn">⬇ Descargar</a>
+                <img src="${item.foto.url}" alt="Foto encontrada">
+                <button class="media-delete-btn" onclick="registrarAprendizajeIA(${idx}, false)" title="No es esta persona">✕</button>
+                <a href="${item.foto.downloadUrl}" target="_blank" onclick="registrarAprendizajeIA(${idx}, true)" class="media-download-btn">⬇ Descargar</a>
               </div>
             `).join("")}
           </div>
@@ -1946,7 +1964,7 @@
         return Swal.fire("Sin fotos cargadas para IA", "Todavía no hay fotos subidas en la galería directa de hoy.", "info");
       }
 
-      estadoTxt.innerText = "⏳ Analizando tu selfie (puede demorar unos segundos la primera vez)...";
+      estadoTxt.innerText = "⏳ Analizando selfie...";
 
       try {
         const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
@@ -1964,15 +1982,33 @@
 
         if (!selfieDets || selfieDets.length === 0) {
           estadoTxt.innerText = "";
-          return Swal.fire("No detectamos tu rostro", "Probá sacar otra selfie mirando más de frente y con buena luz.", "warning");
+          return Swal.fire("No detectamos el rostro", "Probá sacar otra selfie mirando más de frente y con buena luz.", "warning");
         }
 
         selfieDets.sort((a, b) => (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height));
-        const rostroPrincipal = selfieDets[0];
+        const rostroSelfie = selfieDets[0].descriptor;
 
-        const UMBRAL_PARECIDO = 0.62;
-        const faceMatcher = new faceapi.FaceMatcher(rostroPrincipal, UMBRAL_PARECIDO);
-        estadoTxt.innerText = `🔍 Buscando tu rostro en ${todasLasFotos.length} fotos...`;
+        // Detecta automáticamente si es la misma persona o otro integrante de la familia
+        let esMismaPersona = false;
+        if (referenciasPersonaActual.length > 0) {
+          const matcherPrevio = new faceapi.FaceMatcher(
+            new faceapi.LabeledFaceDescriptors("actual", referenciasPersonaActual),
+            0.58
+          );
+          esMismaPersona = matcherPrevio.findBestMatch(rostroSelfie).label === "actual";
+        }
+
+        if (esMismaPersona) {
+          referenciasPersonaActual = [...referenciasPersonaActual.slice(-4), rostroSelfie];
+        } else {
+          referenciasPersonaActual = [rostroSelfie];
+        }
+
+        const umbralActual = obtenerUmbralFacialLocal();
+        const labeledRef = new faceapi.LabeledFaceDescriptors("persona", referenciasPersonaActual);
+        const faceMatcher = new faceapi.FaceMatcher(labeledRef, umbralActual);
+
+        estadoTxt.innerText = `🔍 Buscando en ${todasLasFotos.length} fotos...`;
 
         const coincidenciasConPuntaje = [];
         for (const foto of todasLasFotos) {
@@ -1990,30 +2026,51 @@
               .withFaceLandmarks()
               .withFaceDescriptors();
 
-            let mejorDistancia = 999;
+            let mejorMatch = null;
             dets.forEach(d => {
-              const dist = faceMatcher.findBestMatch(d.descriptor).distance;
-              if (dist < mejorDistancia) mejorDistancia = dist;
+              const m = faceMatcher.findBestMatch(d.descriptor);
+              if (!mejorMatch || m.distance < mejorMatch.distance) {
+                mejorMatch = { distance: m.distance, descriptor: d.descriptor };
+              }
             });
 
-            if (mejorDistancia <= UMBRAL_PARECIDO) {
-              coincidenciasConPuntaje.push({ foto, distancia: mejorDistancia });
+            if (mejorMatch && mejorMatch.distance <= umbralActual) {
+              coincidenciasConPuntaje.push({
+                foto,
+                distancia: mejorMatch.distance,
+                descriptorEncontrado: Array.from(mejorMatch.descriptor)
+              });
             }
           } catch (err) {}
         }
 
-        // Ordena de mayor a menor parecido real
         coincidenciasConPuntaje.sort((a, b) => a.distancia - b.distancia);
-        const coincidencias = coincidenciasConPuntaje.map(item => item.foto);
-
-        fotosFiltradasPorSelfie = coincidencias;
+        fotosFiltradasPorSelfie = coincidenciasConPuntaje;
         document.getElementById("btn-reset-selfie").classList.remove("oculto");
-        estadoTxt.innerText = `✅ Búsqueda finalizada: ${coincidencias.length} coincidencia(s).`;
+        estadoTxt.innerText = `✅ Se encontraron ${coincidenciasConPuntaje.length} foto(s) para esta persona.`;
         renderFotos();
       } catch (err) {
         console.error(err);
         estadoTxt.innerText = "";
-        Swal.fire("Aviso", "No se pudo completar el escaneo facial en este dispositivo. Podés explorar todas las fotos manualmente.", "info");
+        Swal.fire("Aviso", "No se pudo completar el escaneo facial en este dispositivo.", "info");
+      }
+    }
+
+    async function registrarAprendizajeIA(idx, esAcierto) {
+      if (!fotosFiltradasPorSelfie || !fotosFiltradasPorSelfie[idx]) return;
+      const item = fotosFiltradasPorSelfie[idx];
+      const umbralActual = obtenerUmbralFacialLocal();
+
+      if (esAcierto) {
+        const nuevoDesc = new Float32Array(item.descriptorEncontrado);
+        referenciasPersonaActual = [...referenciasPersonaActual.slice(-4), nuevoDesc];
+        enviarPost({ action: "feedback_ia_facial", tipo: "acierto" });
+      } else {
+        guardarUmbralFacialLocal(umbralActual - 0.02);
+        fotosFiltradasPorSelfie.splice(idx, 1);
+        renderFotos();
+        enviarPost({ action: "feedback_ia_facial", tipo: "descarte" });
+        Swal.fire({ toast: true, position: "top-end", icon: "info", title: "Filtro ajustado", showConfirmButton: false, timer: 1400 });
       }
     }
 
